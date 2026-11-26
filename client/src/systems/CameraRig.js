@@ -31,6 +31,16 @@ export class CameraRig {
     this.yawOffset = 0;
     this.followRate = 1.5;
     this.lookHeight = 1.2;
+    this.shakeLeft = 0; // seconds of camera jolt remaining
+    this.shakeTime = 0;
+    this.shakeStrength = 0;
+  }
+
+  /** Short camera jolt (e.g. the door being kicked in). */
+  shake(strength = 0.3, seconds = 0.35) {
+    this.shakeStrength = strength;
+    this.shakeTime = seconds;
+    this.shakeLeft = seconds;
   }
 
   init() {
@@ -70,6 +80,13 @@ export class CameraRig {
     this.fit += (this.#clearFraction(_up) - this.fit) * damp(5, dt);
     this.#compute(_up);
     this.camera.position.lerp(_desired, damp(cfg.lag, dt));
+    if (this.shakeLeft > 0) {
+      this.shakeLeft = Math.max(0, this.shakeLeft - dt);
+      const s = this.shakeStrength * (this.shakeLeft / this.shakeTime);
+      this.camera.position.x += (Math.random() - 0.5) * s;
+      this.camera.position.y += (Math.random() - 0.5) * s;
+      this.camera.position.z += (Math.random() - 0.5) * s;
+    }
     this.camera.up.copy(_up);
     this.camera.lookAt(_target.copy(p).addScaledVector(_up, this.lookHeight));
   }

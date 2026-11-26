@@ -83,6 +83,7 @@ export class InteriorView {
     ch.tilt = 0;
     ch.swipe = false;
     ch.setPose(null);
+    this.frame.clear(); // curtain down + no photo, before the screen fades in
     this.balm.group.visible = false;
     this.envelope.visible = false;
     this.roam = null;
@@ -191,10 +192,6 @@ export class InteriorView {
     }
     this.sparkles.burst(new Vector3(BOARD.x, BOARD.y, BOARD.z + 0.5), 70, '#ffd86b', 5);
     return this.frame.reveal();
-  }
-
-  coverPhoto() {
-    this.frame.cover(true);
   }
 
   showEnvelope() {

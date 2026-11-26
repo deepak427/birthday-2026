@@ -23,11 +23,15 @@ export class InteriorSession {
     this.photo = null;
   }
 
-  /** Sets up the room while the screen is still black. */
-  async prepare(house) {
-    this.view.begin(house);
+  /**
+   * Sets up the room while the screen is still black. The board is always covered first;
+   * the real photo is put in the frame only for an acquired house, otherwise only at the
+   * moment the curtain rolls up after a correct answer (see showPhoto).
+   */
+  async prepare(house, conquered) {
+    this.view.begin(house); // curtain down, frame blank
     this.photo = await loadPhoto(house.day);
-    this.view.frame.setPhoto(this.photo);
+    if (conquered) this.view.frame.setPhoto(this.photo);
   }
 
   async play(house, conquered) {
@@ -41,7 +45,6 @@ export class InteriorSession {
       view.sparkles.burst(new Vector3(0, 2.6, -3.2), 30, '#ffd86b', 4);
       await wait(2.2);
     } else {
-      view.coverPhoto();
       const outcome = await this.#solve(day);
       if (outcome !== 'correct') return outcome === 'error' ? 'left' : 'fail';
       gameState.markConquered(day);

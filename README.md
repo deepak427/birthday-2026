@@ -13,8 +13,14 @@ npm run dev        # API on :8787 (MongoDB Atlas) + game on http://localhost:517
 
 The server needs `server/.env` (copy `server/.env.example`). Never commit `.env`.
 
-Dev-only testing (needs `ALLOW_DEBUG=true` in `server/.env`):
-`?day=3` pretends days 1-3 are open, `&reset` wipes her progress in the DB, `&hour=21` previews night.
+Two databases in the same Atlas cluster:
+- `birthday_dev`: local testing (`server/.env`). Break it as much as you like.
+- `birthday`: her real one, used by the live site. Debug tools are always refused on it.
+
+Dev-only testing (local `npm run dev`, `ALLOW_DEBUG=true`, test DB):
+`?day=3` pretends days 1-3 are open, `&reset` wipes the TEST progress, `&hour=21` previews night,
+and the puzzle board outlines the right answer. None of this works on the live site.
+DB overview (read-only): `node --env-file=.env scripts/db-status.js` in `server/`.
 
 Rule checks (dev server running; wipes progress): `node scripts/check-rules.js` in `server/`.
 Unlock schedule check (read-only): `node --env-file=.env scripts/check-schedule.js` in `server/`.
@@ -43,10 +49,11 @@ wrong or timed out), she picks it with her hair clip; no lock = solved, opens by
 Question bank (50, shared by all houses): `server/src/content/questions/*.js`
 (5 options, `answer` = index 0-4). Each try draws a random question she hasn't seen yet;
 time limit per subject is set in `questions/index.js`. Letters: `server/src/content/letters.js`.
-Dates: `server/src/content/index.js`. After editing, push them to the DB (progress is kept):
+Dates: `server/src/content/index.js`. After editing, push them to the DBs (progress is kept):
 
 ```bash
-npm run seed -w server -- --force
+npm run seed -w server -- --force                 # test DB
+npm run seed -w server -- --force --db=birthday   # her real DB (live site)
 ```
 
 Photos and songs: `client/public/assets/` (see the README there).
@@ -60,7 +67,7 @@ Characters, NPCs, houses: `client/src/data/`.
   `MONGODB_URI`, `MONGODB_DB=birthday`. Do **not** set `ALLOW_DEBUG`.
 - MongoDB Atlas > Network Access: allow `0.0.0.0/0` (Vercel has no fixed IPs).
 - Content (questions, letters) lives in the DB: update it from your machine with
-  `npm run seed -w server -- --force`; no redeploy needed.
+  `npm run seed -w server -- --force --db=birthday`; no redeploy needed.
 - Check the function locally: `node --env-file=.env scripts/try-vercel-handler.js` in `server/`.
 
 Any other Node host also works: `npm install && npm run build && npm start` (game + API on `$PORT`).

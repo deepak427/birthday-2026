@@ -29,31 +29,39 @@ export async function openDoor(house, audio) {
 }
 
 /**
- * Already acquired: no lock, no question. She steps up, winds up and kicks the door open
- * (bang, dust puff, a tiny bounce), then walks in.
+ * Already acquired: no lock, no question. She plants her feet, winds up big and kicks HARD:
+ * the door shatters into planks that fly into the house, the camera jolts, dust and wood
+ * chips burst out, and she marches straight in through the broken doorway.
  */
-export async function kickDoor({ player, house, sparkles, audio }) {
+export async function kickDoor({ player, house, sparkles, audio, camRig }) {
   const ch = player.character;
-  await walkTo(player, stand(house, 0.8), 0.4);
+  await walkTo(player, stand(house, 0.75), 0.35);
   player.facing.copy(house.frontDir()).negate();
-  await wait(0.2);
-  // wind up: leg back, lean back a little, arms out for balance
-  await gsap.to(ch, { kick: -0.7, tilt: 0.12, duration: 0.35, ease: 'power2.out' });
-  await wait(0.1);
-  // kick!
-  await gsap.to(ch, { kick: 1.45, tilt: 0.22, duration: 0.11, ease: 'power3.in' });
-  audio.sfx('thud');
-  audio.sfx('door');
-  const impact = stand(house, 0.15).addScaledVector(surfaceUp(house.doorPoint(), _up), 0.5);
-  sparkles.burst(impact, 22, '#fff3d6', 2.4);
-  const swing = house.door.kickOpen();
-  await wait(0.12);
-  await gsap.to(ch, { kick: 0, tilt: 0, duration: 0.35, ease: 'power2.out' });
-  await swing;
   await wait(0.15);
+
+  // big wind-up: leg far back, lean back, a short hold (the "here I go" moment)
+  await gsap.to(ch, { kick: -1.05, tilt: 0.2, duration: 0.4, ease: 'power2.out' });
+  await wait(0.18);
+  // snap kick, leaning into it
+  await gsap.to(ch, { kick: 1.75, tilt: -0.12, duration: 0.08, ease: 'power4.in' });
+
+  // impact
+  audio.sfx('crash');
+  const up = surfaceUp(house.doorPoint(), _up);
+  const impact = stand(house, 0.1).addScaledVector(up, 0.8);
+  sparkles.burst(impact, 40, '#fff3d6', 4.5); // dust
+  sparkles.burst(impact, 26, '#c29670', 5.5); // wood chips
+  camRig?.shake(0.35, 0.4);
+  const shatter = house.door.breakApart();
+
+  // she lands from the kick; the planks keep flying while she marches in (no pause)
+  await gsap.to(ch, { kick: 0, tilt: 0, duration: 0.22, ease: 'power2.out' });
+  return shatter;
 }
 
-export const walkInside = (player, house) => walkTo(player, stand(house, -1.0), 1.0);
+/** Into the doorway: a normal pace, or straight in at a brisk march after a kick. */
+export const walkInside = (player, house, { brisk = false } = {}) =>
+  walkTo(player, stand(house, -1.0), brisk ? 0.55 : 1.0);
 
 /** Leaving normally: steps out of the doorway and a few paces away. */
 export async function walkOut(player, house) {

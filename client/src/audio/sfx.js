@@ -34,6 +34,15 @@ export const SFX = {
   unclip: (c, o) => tone(c, o, { f: 1800, to: 900, dur: 0.06, type: 'triangle', gain: 0.08 }),
   scratch: (c, o) => tone(c, o, { f: 2600, to: 2100, dur: 0.035, type: 'square', gain: 0.035 }),
   pin: (c, o) => tone(c, o, { f: 1500, to: 1300, dur: 0.05, type: 'triangle', gain: 0.1 }),
+  /** Wood splintering: a heavy hit plus a quick burst of crackles. */
+  crash: (c, o) => {
+    tone(c, o, { f: 90, to: 35, dur: 0.4, type: 'sine', gain: 0.45 });
+    tone(c, o, { f: 220, to: 60, dur: 0.3, type: 'sawtooth', gain: 0.12 });
+    for (let i = 0; i < 7; i++) {
+      const f = 500 + Math.random() * 1400;
+      tone(c, o, { f, to: f * 0.5, dur: 0.05, type: 'square', gain: 0.05, delay: 0.02 + i * 0.035 });
+    }
+  },
   lockOpen: (c, o) => {
     tone(c, o, { f: 900, to: 700, dur: 0.05, type: 'square', gain: 0.1 });
     tone(c, o, { f: 220, to: 120, dur: 0.18, type: 'triangle', gain: 0.18, delay: 0.06 });

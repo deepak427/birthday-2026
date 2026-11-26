@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { SWATCH } from '@/data/palette.js';
 import { swatchUV } from '@/rendering/colorAtlas.js';
 import { getToonMaterial } from '@/rendering/ToonMaterial.js';
+import { shatterDoor } from './doorBreak.js';
 
 const gold = new MeshBasicMaterial({ color: '#ffcf4a' });
 const goldDark = new MeshBasicMaterial({ color: '#d9a92c' });
@@ -45,9 +46,10 @@ export class DoorRig {
     this.mesh.position.set(0.4, 0.8, 0);
     this.pivot.add(this.mesh);
 
-    const knob = new Mesh(new SphereGeometry(0.05, 8, 6), gold);
-    knob.position.set(0.68, 0.7, -0.09);
-    this.pivot.add(knob);
+    this.knob = new Mesh(new SphereGeometry(0.05, 8, 6), gold);
+    this.knob.position.set(0.68, 0.7, -0.09);
+    this.pivot.add(this.knob);
+    this.broken = false;
 
     this.lock = createLock();
     this.lock.position.set(0.6, LOCK_HEIGHT, -0.1);
@@ -57,7 +59,27 @@ export class DoorRig {
   }
 
   setColor(name) {
+    this.colorName = name;
     swatchUV(this.geometry, SWATCH[name]);
+  }
+
+  /** Kicked hard: the door bursts into planks that fly into the house. */
+  breakApart() {
+    this.broken = true;
+    this.pivot.rotation.y = 0;
+    this.mesh.visible = false;
+    this.knob.visible = false;
+    this.lock.visible = false;
+    return shatterDoor(this.pivot, SWATCH[this.colorName]);
+  }
+
+  /** Puts a whole door back (done while the screen is faded out). `open` = left standing open. */
+  repair({ open = false } = {}) {
+    if (!this.broken) return;
+    this.broken = false;
+    this.mesh.visible = true;
+    this.knob.visible = true;
+    this.pivot.rotation.y = open ? 1.6 : 0;
   }
 
   /** 'pickable' = gold lock she can pick, 'sealed' = silver lock (not its day yet), null = none. */
@@ -103,14 +125,6 @@ export class DoorRig {
 
   open() {
     return gsap.to(this.pivot.rotation, { y: 1.75, duration: 0.9, ease: 'back.out(1.3)' });
-  }
-
-  /** Kicked: bursts open, bangs against the wall and bounces back a little. */
-  kickOpen() {
-    return gsap
-      .timeline()
-      .to(this.pivot.rotation, { y: 2.05, duration: 0.22, ease: 'power3.out' })
-      .to(this.pivot.rotation, { y: 1.6, duration: 0.5, ease: 'elastic.out(1.1, 0.35)' });
   }
 
   close() {

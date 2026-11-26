@@ -89,6 +89,14 @@ export class PhotoFrame {
     this.photo.material.needsUpdate = true;
   }
 
+  /** Covered and empty: nothing of any photo can show (used when entering a room). */
+  clear() {
+    this.photo.material.map = null;
+    this.photo.material.color.set('#fff6e6');
+    this.photo.material.needsUpdate = true;
+    this.cover(true);
+  }
+
   /** The photo's own rect on the wall, so the camera can fill the screen with it. */
   photoRect() {
     return { w: this.photo.scale.x, h: this.photo.scale.y, y: BOARD.y };

@@ -30,21 +30,23 @@ export class Encounter {
     try {
       await outdoor.approachDoor(player, house);
       if (conquered) {
-        await outdoor.kickDoor(ctx); // acquired: kick it open, no question inside
+        await outdoor.kickDoor(ctx); // acquired: kick the door to pieces, no question inside
+        await outdoor.walkInside(player, house, { brisk: true }); // straight in through the gap
       } else {
         await outdoor.unlockDoor(ctx); // unlocked, not acquired: pick the lock with the clip
         await outdoor.openDoor(house, this.audio);
+        await outdoor.walkInside(player, house);
       }
-      await outdoor.walkInside(player, house);
 
       await fade.out(0.45);
       game.setView('interior');
-      await this.session.prepare(house);
+      await this.session.prepare(house, conquered);
       await fade.in(0.5);
       const outcome = await this.session.play(house, conquered);
       await fade.out(0.5);
 
       game.setView('world');
+      house.door.repair({ open: true }); // a kicked door is whole again (screen is still faded)
       // Always re-applied: after a wrong answer the gold lock is back on the door.
       house.setState(gameState.stateOf(house.day), gameState.unlockAt(house.day));
       this.hud.refresh();
@@ -66,6 +68,7 @@ export class Encounter {
       game.setView('world');
       player.autoSpeed = null;
       player.lift = 0;
+      house.door.repair(); // never leave a broken door behind, even if something failed
       const ch = player.character;
       Object.assign(ch, { tilt: 0, jiggle: 0, headPitch: 0, kick: 0, poseRate: 9 });
       ch.setPose(null);
