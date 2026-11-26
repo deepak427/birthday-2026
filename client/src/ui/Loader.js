@@ -25,14 +25,17 @@ export class Loader {
     this.startBtn.hidden = false;
     this.startBtn.focus();
     await new Promise((resolve) => {
+      // `click` (after the finger lifts) is a real gesture on phones, so sound and
+      // fullscreen are allowed inside it. `pointerdown` is not.
       const go = (e) => {
         if (e.type === 'keydown' && e.repeat) return;
         window.removeEventListener('keydown', go);
-        this.el.removeEventListener('pointerdown', go);
+        this.el.removeEventListener('click', go);
+        this.onStart?.(); // runs inside the gesture (fullscreen + landscape lock)
         resolve();
       };
       window.addEventListener('keydown', go);
-      this.el.addEventListener('pointerdown', go);
+      this.el.addEventListener('click', go);
     });
   }
 

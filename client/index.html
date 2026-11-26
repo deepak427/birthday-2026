@@ -9,6 +9,12 @@
     <meta name="theme-color" content="#fdeff2" />
     <link rel="stylesheet" href="/src/ui/styles/main.css" />
     <link rel="stylesheet" href="/src/ui/styles/loader.css" />
+    <link rel="stylesheet" href="/src/ui/styles/rotate.css" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Jyoti 2026" />
   </head>
   <body>
     <canvas id="game"></canvas>
@@ -30,6 +36,16 @@
         <div class="ld-bar"><i id="loader-fill"></i></div>
         <p class="ld-text" id="loader-text">Getting things ready&hellip;</p>
         <button class="ld-start" id="loader-start" hidden>Tap to start &#9825;</button>
+      </div>
+    </div>
+
+    <!-- Phones held upright: ask to turn sideways (shown by CSS only, see rotate.css). -->
+    <div id="rotate" aria-live="polite">
+      <div class="rt-card">
+        <img class="rt-deer" src="/assets/ui/deer-icon.svg" alt="" />
+        <div class="rt-phone"><i></i></div>
+        <p class="rt-title">Turn your phone sideways</p>
+        <p class="rt-sub">The little planet is made for landscape &#9825;</p>
       </div>
     </div>
 

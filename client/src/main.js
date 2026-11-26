@@ -2,6 +2,7 @@ import { Game } from '@/core/Game.js';
 import { gameState } from '@/state/GameState.js';
 import { loadPhoto } from '@/interior/photos.js';
 import { Loader } from '@/ui/Loader.js';
+import { enterLandscape } from '@/ui/landscape.js';
 
 const DAYS = 10;
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
@@ -40,7 +41,11 @@ async function boot() {
   game.start();
   await nextFrame();
 
-  await loader.waitForStart(); // her tap also unlocks the music
+  loader.onStart = () => {
+    game.audio.startMusic(); // inside her tap: phones allow sound now
+    enterLandscape(); // Android: fullscreen + sideways (iPhone: rotate overlay)
+  };
+  await loader.waitForStart();
   game.input.clearPresses();
   loader.hide();
 

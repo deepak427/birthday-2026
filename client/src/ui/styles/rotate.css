@@ -1,0 +1,31 @@
+/* "Turn your phone sideways": only on phones held upright (tablets may play either way). */
+#rotate {
+  position: fixed; inset: 0; z-index: 200; display: none; place-items: center;
+  background: linear-gradient(#cfe9f6, #fdeff2 70%, #fff6ea); color: #4a3550;
+  font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif; text-align: center;
+  padding: env(safe-area-inset-top, 0) 24px env(safe-area-inset-bottom, 0);
+}
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 600px) {
+  #rotate { display: grid; }
+}
+
+.rt-card { display: grid; justify-items: center; gap: 10px; }
+.rt-deer { width: 72px; height: 72px; }
+.rt-title { margin: 8px 0 0; font-size: 22px; font-weight: 700; }
+.rt-sub { margin: 0; font-size: 15px; opacity: 0.8; }
+
+/* a little phone that turns sideways, again and again */
+.rt-phone {
+  position: relative; width: 56px; height: 96px; margin: 18px 0 6px; border-radius: 12px;
+  border: 4px solid #4a3550; background: #fff; box-sizing: border-box;
+  animation: rt-turn 2.4s ease-in-out infinite;
+}
+.rt-phone i {
+  position: absolute; left: 50%; bottom: 6px; width: 14px; height: 4px; margin-left: -7px;
+  border-radius: 2px; background: #ff7fa8;
+}
+@keyframes rt-turn {
+  0%, 20% { transform: rotate(0deg); }
+  50%, 80% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}

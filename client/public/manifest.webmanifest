@@ -1,0 +1,12 @@
+{
+  "name": "Birthday Jyoti 2026",
+  "short_name": "Jyoti 2026",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#fdeff2",
+  "theme_color": "#fdeff2",
+  "icons": [
+    { "src": "/assets/ui/deer-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
