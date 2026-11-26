@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>Birthday Jyoti 2026</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/ui/deer-icon.svg" />
+    <link rel="apple-touch-icon" href="/assets/ui/deer-icon.svg" />
+    <meta name="theme-color" content="#fdeff2" />
+    <link rel="stylesheet" href="/src/ui/styles/main.css" />
+    <link rel="stylesheet" href="/src/ui/styles/loader.css" />
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <div id="ui"></div>
+
+    <!-- Shown instantly (before any JS); ui/Loader.js drives it and removes it. -->
+    <div id="loader">
+      <div class="ld-sky">
+        <span class="ld-cloud c1"></span><span class="ld-cloud c2"></span><span class="ld-cloud c3"></span>
+      </div>
+      <div class="ld-card">
+        <img class="ld-logo" src="/assets/ui/deer-icon.svg" alt="" />
+        <h1 class="ld-title">Birthday Jyoti 2026 <span>&#9825;</span></h1>
+        <div class="ld-friends">
+          <img class="ld-bear" src="/assets/ui/bear.svg" alt="" />
+          <img class="ld-deer" src="/assets/ui/deer.svg" alt="" />
+        </div>
+        <div class="ld-ground"><i></i></div>
+        <div class="ld-bar"><i id="loader-fill"></i></div>
+        <p class="ld-text" id="loader-text">Getting things ready&hellip;</p>
+        <button class="ld-start" id="loader-start" hidden>Tap to start &#9825;</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

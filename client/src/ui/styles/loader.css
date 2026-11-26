@@ -1,0 +1,82 @@
+/* Loading screen: a teddy bear and a little deer walking together while the planet loads. */
+#loader {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden;
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+  background: linear-gradient(#cfe9f6, #fdeff2 70%, #fff6ea);
+  font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif; color: #4a3550;
+  transition: opacity 0.8s ease;
+}
+#loader.ld-hide { opacity: 0; pointer-events: none; }
+
+.ld-card { position: relative; width: min(420px, 88vw); text-align: center; }
+.ld-logo { width: 64px; height: 64px; display: block; margin: 0 auto 6px; filter: drop-shadow(0 3px 6px rgba(74, 53, 80, 0.18)); }
+.ld-title { margin: 0 0 8px; font-size: clamp(22px, 6vw, 30px); letter-spacing: 0.5px; }
+.ld-title span { color: #ff7fa8; display: inline-block; animation: ld-beat 1.2s infinite; }
+
+.ld-friends { position: relative; height: 150px; display: flex; justify-content: center; align-items: flex-end; gap: 4px; }
+.ld-friends img { display: block; transform-origin: 50% 100%; }
+.ld-bear { width: 104px; animation: ld-hop 0.9s ease-in-out infinite; }
+.ld-deer { width: 128px; animation: ld-hop 0.9s ease-in-out infinite 0.45s; }
+
+/* flower path scrolling under their feet, so they look like they're walking */
+.ld-ground { height: 14px; margin: -4px 8% 18px; border-radius: 8px; overflow: hidden; background: #a2d989; }
+.ld-ground i {
+  display: block; height: 100%; width: 200%;
+  background: radial-gradient(circle at 10px 7px, #f8b9cf 0 4px, transparent 5px) 0 0 / 40px 14px,
+              radial-gradient(circle at 30px 7px, #fff9ee 0 3px, transparent 4px) 0 0 / 40px 14px;
+  animation: ld-scroll 1.6s linear infinite;
+}
+
+.ld-bar { height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.8); box-shadow: inset 0 1px 3px rgba(74, 53, 80, 0.15); overflow: hidden; }
+.ld-bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #ffb3cf, #ff7fa8); transition: width 0.4s ease; }
+.ld-text { margin: 12px 0 0; min-height: 22px; font-size: 16px; }
+
+.ld-start {
+  margin-top: 14px; padding: 12px 34px; min-height: 48px; border: none; border-radius: 999px; cursor: pointer;
+  background: #ff7fa8; color: #fff; font: 700 18px 'Trebuchet MS', system-ui, sans-serif;
+  box-shadow: 0 6px 18px rgba(255, 127, 168, 0.45); animation: ld-pulse 1.4s ease-in-out infinite;
+}
+.ld-start[hidden] { display: none; }
+
+.ld-cloud { position: absolute; width: 120px; height: 36px; border-radius: 40px; background: #fff; opacity: 0.85; }
+.ld-cloud::before, .ld-cloud::after { content: ''; position: absolute; background: #fff; border-radius: 50%; }
+.ld-cloud::before { width: 50px; height: 50px; left: 18px; top: -24px; }
+.ld-cloud::after { width: 40px; height: 40px; left: 58px; top: -16px; }
+.ld-cloud.c1 { top: 12%; animation: ld-drift 26s linear infinite; }
+.ld-cloud.c2 { top: 24%; transform: scale(0.7); animation: ld-drift 34s linear infinite -12s; }
+.ld-cloud.c3 { top: 8%; transform: scale(0.55); animation: ld-drift 40s linear infinite -25s; }
+
+/* Small phones: shrink the friends a little. */
+@media (max-width: 360px) {
+  .ld-friends { height: 120px; }
+  .ld-bear { width: 84px; }
+  .ld-deer { width: 104px; }
+}
+/* Short screens (phones held sideways): put the friends beside the text. */
+@media (max-height: 520px) {
+  .ld-card {
+    width: min(760px, 92vw); display: grid; grid-template-columns: auto 1fr; column-gap: 28px;
+    align-items: center; text-align: left;
+  }
+  .ld-logo { grid-column: 2; margin: 0 0 4px; width: 48px; height: 48px; }
+  .ld-title { grid-column: 2; }
+  .ld-friends { grid-column: 1; grid-row: 1 / span 5; height: 130px; }
+  .ld-ground { grid-column: 1; grid-row: 6; margin: 0; }
+  .ld-bar, .ld-text, .ld-start { grid-column: 2; }
+  .ld-start { justify-self: start; }
+  .ld-bear { width: 88px; }
+  .ld-deer { width: 108px; }
+}
+/* Very short screens: drop the clouds + logo so nothing overlaps. */
+@media (max-height: 380px) {
+  .ld-sky, .ld-logo { display: none; }
+  .ld-friends { height: 104px; }
+  .ld-bear { width: 72px; }
+  .ld-deer { width: 88px; }
+}
+
+@keyframes ld-hop { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-12px) rotate(2deg); } }
+@keyframes ld-scroll { to { transform: translateX(-40px); } }
+@keyframes ld-beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.25); } 30% { transform: scale(1); } }
+@keyframes ld-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes ld-drift { from { left: -160px; } to { left: 110%; } }
