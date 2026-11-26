@@ -37,6 +37,7 @@ button { -webkit-tap-highlight-color: transparent; }
   --main: clamp(64px, 18vmin, 80px); --small: clamp(48px, 13vmin, 56px);
 }
 .action-btn:active { transform: scale(0.92); }
+.action-btn.letter-key { font-family: 'Trebuchet MS', system-ui, sans-serif; font-weight: 800; color: #ff7fa8; }
 .action-btn.main {
   right: calc(var(--gap) + var(--safe-r)); bottom: calc(var(--gap) + var(--safe-b) + 8px);
   width: var(--main); height: var(--main); font-size: calc(var(--main) * 0.42);

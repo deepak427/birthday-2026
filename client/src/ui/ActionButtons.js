@@ -1,7 +1,7 @@
 import { isTouch } from './labels.js';
 
 const DEFS = [
-  { action: 'confirm', text: '\u2726', cls: 'main' },
+  { action: 'confirm', text: 'J', cls: 'main letter-key' },
   { action: 'letter', text: '\u2709', cls: 'small' },
   { action: 'balm', text: '\u{1F484}', cls: 'small second' },
 ];
