@@ -1,3 +1,9 @@
+/**
+ * Days that show a video (public/assets/photos/dayNN.mp4) instead of a photo.
+ * If the .mp4 is missing, that day falls back to its .webp photo.
+ */
+export const VIDEO_DAYS = [6];
+
 /** Rooms get a mirror (lip balm) from this day on, this day included. */
 export const MIRROR_FROM_DAY = 5;
 

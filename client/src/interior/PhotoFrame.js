@@ -77,24 +77,51 @@ export class PhotoFrame {
     this.group.add(this.backing, this.holder, this.curtain);
   }
 
-  /** Fits the whole picture inside the board without cropping (any aspect: 3:4, 3:2, 1:1...). */
+  /**
+   * Fits the whole picture or video inside the board without cropping (any aspect).
+   * A video starts playing (muted, looping) from the beginning.
+   */
   setPhoto(texture) {
-    const { width = W, height = H } = texture.image ?? {};
-    const aspect = width / height;
-    const margin = aspect < W / H ? 0.94 : 1; // a little paper border around portrait photos
-    const [pw, ph] = aspect > W / H ? [W, W / aspect] : [H * aspect, H];
-    this.photo.scale.set(pw * margin, ph * margin, 1);
+    this.#stopVideo();
+    this.#fit(texture.image);
     this.photo.material.map = texture;
     this.photo.material.color.set('#ffffff');
     this.photo.material.needsUpdate = true;
+    if (texture.userData?.isVideo) {
+      const video = texture.image;
+      this.video = video;
+      if (!video.videoWidth) video.addEventListener('loadedmetadata', () => this.#fit(video), { once: true });
+      video.currentTime = 0;
+      video.play().catch(() => { /* muted inline video is allowed; if not, it stays on frame 1 */ });
+    }
+  }
+
+  #fit(media) {
+    const width = media?.videoWidth || media?.width || W;
+    const height = media?.videoHeight || media?.height || H;
+    const aspect = width / height;
+    const margin = aspect < W / H ? 0.94 : 1; // a little paper border around portrait media
+    const [pw, ph] = aspect > W / H ? [W, W / aspect] : [H * aspect, H];
+    this.photo.scale.set(pw * margin, ph * margin, 1);
+  }
+
+  #stopVideo() {
+    this.video?.pause();
+    this.video = null;
   }
 
   /** Covered and empty: nothing of any photo can show (used when entering a room). */
   clear() {
+    this.#stopVideo();
     this.photo.material.map = null;
     this.photo.material.color.set('#fff6e6');
     this.photo.material.needsUpdate = true;
     this.cover(true);
+  }
+
+  /** Stops a playing video (when she leaves the room); the picture stays as it is. */
+  pauseMedia() {
+    this.video?.pause();
   }
 
   /** The photo's own rect on the wall, so the camera can fill the screen with it. */

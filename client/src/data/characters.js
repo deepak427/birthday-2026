@@ -28,4 +28,19 @@ export const LOOKS = {
     accessories: ['noseStud'],
     hairClip: { color: 'clipBlue', accent: 'clipLight' }, // used to pick the door locks
   },
+  // Him (from the photo): hair down to just below the neck, very light stubble,
+  // teal-grey tee with a small white print, dark jeans, white sneakers, bead necklace.
+  him: {
+    skin: 'skinHim',
+    hair: { style: 'medium', color: 'hairSoft' },
+    top: 'shirtTeal',
+    chestPrint: 'white',
+    sleeves: 'short',
+    bottom: { type: 'pants', color: 'pantsHim' },
+    shoes: 'white',
+    glasses: false,
+    stubble: true,
+    beads: true,
+    accessories: [],
+  },
 };

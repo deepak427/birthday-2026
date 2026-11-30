@@ -41,9 +41,34 @@ export const LETTERS = {
       "We've had some beautiful times, and we'll have many more. \u{1F496}",
     ],
   },
-  6: { title: 'Day 6', lines: ['You found the plaza houses!', 'Good things take a little walking to reach, and so do dreams.', 'Do not stop now.'] },
-  7: { title: 'Day 7', lines: ['A whole week of puzzles.', 'Your patience and focus amaze me.', 'One more deep breath, then back to it.'] },
-  8: { title: 'Day 8', lines: ['Deep in the forest, still going strong.', 'I hope this little game made your week a bit lighter.', 'Two more to go.'] },
-  9: { title: 'Day 9', lines: ['Almost at the shore.', 'Tomorrow there is a very special house, and a very special day.', 'Rest well tonight.'] },
+  6: {
+    title: 'Day 6',
+    lines: [
+      'Moti, Moti, Moti...',
+      "You're the reason that, 15 years from now, my kids will ask me, \"Papa, why do you always bring us Pulse and Crax?\"",
+    ],
+  },
+  7: {
+    title: 'Day 7',
+    lines: [
+      'When you asked me, "What is love, Dipu?", I just stayed silent for a while, thinking...',
+      'Because to me, a leaf can be love, the air can be love, even the soil can be love, but only if you are in it.',
+    ],
+  },
+  8: {
+    title: 'Day 8',
+    lines: [
+      'Soch rahi hogi, aaj photo kahaan hai?',
+      'Hehe, aaj nahi hai, kyunki I realised that sometimes you needed space. You wanted to be free, and I was just keeping you jailed. \u{1F622}',
+      'Sorry for that.',
+    ],
+  },
+  9: {
+    title: 'Day 9',
+    lines: [
+      'Getting away from you is like a sunset.',
+      'Darkness ahead.',
+    ],
+  },
   10: { title: 'Happy Birthday!', lines: [`Happy Birthday, ${story.her}!`, 'You found the secret house. Of course you did.', 'I will see you very soon. Write the rest of this letter in your own words.'] },
 };

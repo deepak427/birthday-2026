@@ -7,7 +7,9 @@ import { getToonMaterial } from '@/rendering/ToonMaterial.js';
 import { swatchUV } from '@/rendering/colorAtlas.js';
 import { SWATCH } from '@/data/palette.js';
 import { hairParts, accessoryParts, faceDetailParts } from './characterParts.js';
-import { floralPrint, stripePrint, laceTrim, necklaceParts, shoeParts } from './outfitParts.js';
+import {
+  floralPrint, stripePrint, laceTrim, necklaceParts, shoeParts, chestPrint, beadNecklace,
+} from './outfitParts.js';
 import { HairClip } from './HairClip.js';
 
 const OUTLINE = 0.014;
@@ -85,6 +87,8 @@ function buildBody(look) {
   }
   if (look.lace) details.push(...laceTrim(look.lace, look.tunic));
   if (look.necklace) details.push(...necklaceParts());
+  if (look.chestPrint) details.push(...chestPrint(look.chestPrint));
+  if (look.beads) details.push(...beadNecklace());
 
   const group = new Group();
   group.add(inked(parts), ...fine(details));

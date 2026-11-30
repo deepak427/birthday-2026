@@ -78,7 +78,10 @@ export class HouseSystem {
     this.input.consumePress('letter');
     const pressed = confirm || chord;
     const near = this.#nearest();
-    if (!near) return this.prompt.hide();
+    if (!near) {
+      if (!this.promptLock) this.prompt.hide(); // CompanionSystem may be showing its hint
+      return;
+    }
 
     const { house } = near;
     if (house.state === 'locked') {

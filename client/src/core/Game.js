@@ -12,6 +12,7 @@ import { CameraRig } from '@/systems/CameraRig.js';
 import { LightingSystem } from '@/systems/LightingSystem.js';
 import { DayNightSystem } from '@/systems/DayNightSystem.js';
 import { HouseSystem } from '@/systems/HouseSystem.js';
+import { CompanionSystem } from '@/systems/CompanionSystem.js';
 import { SparkleBurst } from '@/fx/SparkleBurst.js';
 import { AudioManager } from '@/audio/AudioManager.js';
 import { InteriorView } from '@/interior/InteriorView.js';
@@ -77,10 +78,16 @@ export class Game {
       scene, sparkles: this.sparkles,
     });
 
-    // Order matters: movement -> houses -> camera -> lighting -> world animation.
+    const houses = new HouseSystem({ planet, player, input, prompt, hud, encounter });
+    const companion = new CompanionSystem({
+      planet, player, input, prompt, buttons, camRig, fade, audio, sparkles: this.sparkles, houses,
+    });
+
+    // Order matters: movement -> him -> houses -> camera -> lighting -> world animation.
     this.systems = [
       new MovementSystem(player, planet, input, camera),
-      new HouseSystem({ planet, player, input, prompt, hud, encounter }),
+      companion,
+      houses,
       camRig,
       new LightingSystem(camera, player),
       new DayNightSystem({ scene, camera, player, planet }),

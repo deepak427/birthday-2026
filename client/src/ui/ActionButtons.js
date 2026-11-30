@@ -4,6 +4,7 @@ const DEFS = [
   { action: 'confirm', text: 'J', cls: 'main letter-key' },
   { action: 'letter', text: '\u2709', cls: 'small' },
   { action: 'balm', text: '\u{1F484}', cls: 'small second' },
+  { action: 'carry', text: 'S', cls: 'small letter-key' }, // only next to him, outdoors
 ];
 
 /** On-screen action buttons for touch devices (J, D and J + D on a keyboard). */
@@ -24,6 +25,7 @@ export class ActionButtons {
     }
     this.show('letter', false);
     this.show('balm', false);
+    this.show('carry', false);
   }
 
   show(action, visible) {

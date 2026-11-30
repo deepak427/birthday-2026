@@ -1,11 +1,31 @@
 import { Vector3 } from 'three';
 import { HOUSES } from '@/data/houses.js';
-import { offsetDir } from '@/math/sphere.js';
+import { config } from '@/core/config.js';
+import { offsetDir, projectOnTangent } from '@/math/sphere.js';
 import { PuzzleHouse } from '@/entities/house/PuzzleHouse.js';
-import { terrainHeight } from './terrain.js';
+import { terrainHeight, WATER_LEVEL } from './terrain.js';
 import { pathDistance } from './paths.js';
 
-/** Finds a free, dry spot near the requested ring/azimuth, fanning outward until one fits. */
+const R = config.planetRadius;
+const DOOR = 1.62; // door distance from the house center
+const _t = new Vector3();
+
+/** Unit direction `dist` world units from `dir` along the tangent pointing at `toward` (sign -1 = away). */
+function stepToward(dir, toward, dist, sign = 1) {
+  projectOnTangent(_t.copy(toward).sub(dir), dir).normalize().multiplyScalar(sign);
+  return dir.clone().multiplyScalar(R).addScaledVector(_t, dist).normalize();
+}
+
+/** The ground in front of the door must be dry land (she has to stand there to open it). */
+function frontIsDry(dir, center, sign) {
+  return [1.2, 2.0, 3.0, 4.0].every((d) => terrainHeight(stepToward(dir, center, DOOR + d, sign)) > WATER_LEVEL + 0.4);
+}
+
+/**
+ * Finds a free, dry spot near the requested ring/azimuth, fanning outward until one fits.
+ * The door faces the area's center, unless that side is water (e.g. the beach: the center
+ * is the lake), then it faces away, toward land. Returns { dir, facing }.
+ */
 function findSite(ctx, { center, radius }, { ring, az, day }) {
   for (let r = 0; r < 8; r++) {
     for (let s = 0; s < 32; s++) {
@@ -13,7 +33,8 @@ function findSite(ctx, { center, radius }, { ring, az, day }) {
       const dir = offsetDir(center, radius * (ring + r * 0.05), a);
       if (terrainHeight(dir) < -0.15) continue;
       if (pathDistance(dir) < 0.1 || ctx.isBlocked(dir, 3.2)) continue;
-      return dir;
+      if (frontIsDry(dir, center, 1)) return { dir, facing: center };
+      if (frontIsDry(dir, center, -1)) return { dir, facing: stepToward(dir, center, 10, -1) };
     }
   }
   throw new Error(`No site found for house ${day}`);
@@ -24,9 +45,8 @@ export function placePuzzleHouses(ctx) {
   ctx.landmarks.houses = HOUSES.map((def) => {
     const biome = ctx.biome(def.biome);
     const house = new PuzzleHouse(def);
-    ctx.place(house.object, findSite(ctx, biome, def), {
-      facing: biome.center, collide: 2.8, parent: ctx.special,
-    });
+    const { dir, facing } = findSite(ctx, biome, def);
+    ctx.place(house.object, dir, { facing, collide: 2.8, parent: ctx.special });
     placeDoorLamp(ctx, house);
     return house;
   });

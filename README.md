@@ -73,4 +73,5 @@ Characters, NPCs, houses: `client/src/data/`.
 Any other Node host also works: `npm install && npm run build && npm start` (game + API on `$PORT`).
 
 Controls: WASD/arrows to walk (also inside rooms), Shift run, drag to orbit, J pick lock / go outside,
-D read the letter (at the table), hold J + D for lip balm (at the mirror), 1-5 or click to answer.
+D read the letter (at the table), hold J + D for lip balm (at the mirror), 1-5 or click to answer,
+S next to him (from day 6, beside the start) = he carries her to today's house.

@@ -24,6 +24,11 @@ export class MovementSystem {
 
   update(dt) {
     const { player, planet, input, camera } = this;
+    if (player.carried) { // in his arms: flow/carry.js places her; only animate
+      player.moving = false;
+      player.character.update(dt, 0);
+      return;
+    }
     const { position, quaternion, facing } = player;
     surfaceUp(position, _up);
 

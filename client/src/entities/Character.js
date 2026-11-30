@@ -17,6 +17,10 @@ const POSES = {
   clip: { x: -0.32, z: 3.19 }, // fingers at the hair clip on the side of her head
   look: { x: 1.55, z: -0.15 }, // clip held up in front of her face
   pick: { x: 1.85, z: -0.49 }, // clip in the keyhole (tuned for leaning in, tilt -0.3)
+  // two-arm poses (the left arm mirrors the right):
+  namaste: { x: 1.05, z: -0.62, both: true }, // hands joined in front of the chest
+  carry: { x: 1.25, z: -0.22, both: true }, // both arms forward, carrying someone
+  srk: { x: 0.35, z: 1.55, both: true }, // arms flung wide open, Shah Rukh Khan style
 };
 
 /** Animated stylized character. `update(dt, speed)` where speed is 0 (idle) to ~1.6 (run). */
@@ -79,8 +83,11 @@ export class Character {
     const s = Math.sin(this.phase);
     legL.rotation.x = s * 0.8 * amp;
     legR.rotation.x = -s * 0.8 * amp + this.kick;
-    armL.rotation.x = -s * 0.7 * amp;
-    armL.rotation.z = -0.08;
+    // left arm: walk swing, or the mirror of a two-arm pose
+    const both = this.poseTarget?.both ? this.poseBlend : 0;
+    const lx = -s * 0.7 * amp;
+    armL.rotation.x = lx + (this.poseValues.x - lx) * both;
+    armL.rotation.z = -0.08 + (-this.poseValues.z + 0.08) * both;
 
     const armX = s * 0.7 * amp * (1 - this.waveBlend);
     const armZ = 0.08 + this.waveBlend * (2.3 + Math.sin(this.t * 9) * 0.3);

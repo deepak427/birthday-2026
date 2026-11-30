@@ -29,6 +29,17 @@ export function hairParts({ style, color }) {
         ]),
         part(blob, color, { pos: [0, -0.18, 0.2], scale: [0.25, 0.08, 0.12] }),
       ];
+    case 'medium': // his: swept-up top, falling to just below the neck at the back and sides
+      return [
+        cap(0.47),
+        back(0.3, 0.55, 0.315),
+        part(blob, color, { pos: [0, 0.23, -0.04], scale: [0.25, 0.1, 0.24] }), // volume on top
+        part(blob, color, { pos: [0.04, 0.215, -0.2], scale: [0.17, 0.07, 0.08], rot: [0.35, 0, -0.15] }), // front sweep
+        part(blob, color, { pos: [0, -0.3, 0.13], scale: [0.24, 0.15, 0.13] }), // down past the neck
+        ...[-1, 1].map((s) => part(blob, color, {
+          pos: [s * 0.262, -0.13, 0.02], scale: [0.065, 0.2, 0.15], rot: [0, 0, s * 0.06],
+        })),
+      ];
     case 'long':
       return [
         cap(),
@@ -81,6 +92,14 @@ export function faceDetailParts(look) {
       out.push(part(blob, 'lash', { pos: [s * 0.135, 0.035, -0.248], scale: [0.022, 0.006, 0.006], rot: [0, 0, s * 0.6] }));
       out.push(part(blob, 'lash', { pos: [s * 0.125, 0.048, -0.25], scale: [0.016, 0.005, 0.005], rot: [0, 0, s * 0.9] }));
       out.push(part(blob, 'hairSoft', { pos: [s * 0.1, 0.085, -0.264], scale: [0.045, 0.008, 0.006], rot: [0, 0, s * -0.12] }));
+    }
+  }
+  if (look.stubble) {
+    // very light, patchy stubble: thin mustache line, chin, faint jaw
+    out.push(part(blob, 'stubble', { pos: [0, -0.052, -0.268], scale: [0.055, 0.008, 0.006] }));
+    out.push(part(blob, 'stubble', { pos: [0, -0.165, -0.222], scale: [0.085, 0.045, 0.05] }));
+    for (const s of [-1, 1]) {
+      out.push(part(blob, 'stubble', { pos: [s * 0.15, -0.13, -0.19], scale: [0.06, 0.05, 0.05], rot: [0, s * 0.6, 0] }));
     }
   }
   if (has('earrings')) {

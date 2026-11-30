@@ -66,6 +66,28 @@ export function laceTrim(color, tunic) {
   return parts;
 }
 
+/** Small white text-like print across the chest of a tee (a few thin lines). */
+export function chestPrint(color) {
+  const lines = [[0.83, 0.2, 0.012], [0.8, 0.26, 0.01], [0.775, 0.16, 0.008]];
+  return lines.map(([y, w, h]) => part(box, color, {
+    pos: onSurface(0.12, y, topRadius(y, false) + 0.004), rot: [0, -0.12, 0], scale: [w * 0.55, h, 0.006],
+  }));
+}
+
+/** Brown bead necklace around the neck. */
+export function beadNecklace() {
+  const parts = [];
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * TAU;
+    const front = Math.max(0, -Math.cos(a)); // hangs a little lower in front
+    parts.push(part(dot, 'beadBrown', {
+      pos: [Math.sin(a) * 0.17, 0.965 - front * 0.045, -Math.cos(a) * 0.17 - front * 0.02],
+      scale: [0.016, 0.016, 0.016],
+    }));
+  }
+  return parts;
+}
+
 export function necklaceParts() {
   return [
     part(new TorusGeometry(0.188, 0.009, 6, 20), 'gold', { pos: [0, 0.97, 0], rot: [Math.PI / 2, 0, 0] }),

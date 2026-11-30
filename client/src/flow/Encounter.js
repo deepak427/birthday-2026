@@ -46,6 +46,7 @@ export class Encounter {
       await fade.out(0.5);
 
       game.setView('world');
+      this.session.view.frame.pauseMedia(); // no video playing unseen in the background
       house.door.repair({ open: true }); // a kicked door is whole again (screen is still faded)
       // Always re-applied: after a wrong answer the gold lock is back on the door.
       house.setState(gameState.stateOf(house.day), gameState.unlockAt(house.day));

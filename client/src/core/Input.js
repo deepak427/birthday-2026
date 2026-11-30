@@ -1,7 +1,7 @@
 /** A key can mean several things: D walks right AND reads the letter (when at the table). */
 const KEYMAP = {
   KeyW: ['forward'], ArrowUp: ['forward'],
-  KeyS: ['back'], ArrowDown: ['back'],
+  KeyS: ['back', 'carry'], ArrowDown: ['back'], // S near him: "take me to today's house"
   KeyA: ['left'], ArrowLeft: ['left'],
   KeyD: ['right', 'letter'], ArrowRight: ['right'],
   Space: ['jump'], ShiftLeft: ['run'], ShiftRight: ['run'],

@@ -34,6 +34,9 @@ const COLORS = {
   // house markers: teddy bear (open today) and turtle (acquired)
   bearFur: '#c99567', bearLight: '#f3dcc0', turtleShell: '#6fbf7e', turtleSkin: '#b9e39a',
   turtleShellDark: '#4f9e63',
+  // him (from the photo): teal-grey tee, dark jeans, light stubble, bead necklace
+  skinHim: '#e8b593', shirtTeal: '#557f7b', pantsHim: '#5a6274', stubble: '#b7917c',
+  beadBrown: '#7a3d2c',
 };
 
 export const PALETTE = Object.values(COLORS);
