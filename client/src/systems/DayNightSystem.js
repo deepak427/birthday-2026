@@ -2,6 +2,7 @@ import { Color } from 'three';
 import { config } from '@/core/config.js';
 import { gameState } from '@/state/GameState.js';
 import { setNight } from '@/rendering/lighting.js';
+import { isBirthday } from '@/state/birthday.js';
 import { NightSky } from '@/world/NightSky.js';
 import { LampGlows } from '@/world/LampGlows.js';
 
@@ -9,6 +10,9 @@ const HOUR_MS = 3600 * 1000;
 const IST_OFFSET_H = 5.5;
 const DAY_SKY = new Color(config.sky);
 const NIGHT_SKY = new Color('#1f2650');
+// the birthday: a soft pink-lavender day sky, and a slightly purple night
+const BIRTHDAY_SKY = new Color('#efe8f6');
+const BIRTHDAY_NIGHT = new Color('#2a2152');
 
 // Dev only: ?hour=21.5 forces a time of day (IST) to preview night.
 const forcedHour = import.meta.env.DEV
@@ -45,9 +49,11 @@ export class DayNightSystem {
   update(dt) {
     this.t += dt;
     const amount = nightAmount(istHour());
-    if (Math.abs(amount - this.amount) > 1e-4) {
+    const birthday = isBirthday();
+    if (Math.abs(amount - this.amount) > 1e-4 || birthday !== this.birthday) {
       this.amount = amount;
-      this.scene.background.lerpColors(DAY_SKY, NIGHT_SKY, amount);
+      this.birthday = birthday;
+      this.scene.background.lerpColors(birthday ? BIRTHDAY_SKY : DAY_SKY, birthday ? BIRTHDAY_NIGHT : NIGHT_SKY, amount);
     }
     setNight(amount); // re-applied every frame: rooms reset it while she's inside
     this.sky.update(this.camera, this.player.position, amount, this.t);

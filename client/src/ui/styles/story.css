@@ -1,0 +1,64 @@
+/* ---- day 10 story ("if we were together"): eyelids, dips to black, captions ---- */
+.story { position: fixed; inset: 0; z-index: 55; pointer-events: none; overflow: hidden; }
+.story-black { position: absolute; inset: 0; background: #000; opacity: 0; }
+.story-glow {
+  position: absolute; inset: 0; opacity: 0;
+  background: radial-gradient(ellipse at 50% 50%, #fff1c2 0%, #ffcf6e 38%, #f39a4c 70%, #5a2e1c 100%);
+}
+.story-lid {
+  position: absolute; left: -10%; width: 120%; height: 56%; background: #050307;
+  will-change: transform;
+}
+.story-lid.top { top: 0; border-radius: 0 0 50% 50% / 0 0 28% 28%; transform: translateY(-102%); }
+.story-lid.bottom { bottom: 0; border-radius: 50% 50% 0 0 / 28% 28% 0 0; transform: translateY(102%); }
+.story-caption {
+  position: absolute; left: 50%; bottom: calc(var(--safe-b) + clamp(18px, 7vh, 56px));
+  transform: translateX(-50%); width: min(88vw, 900px); text-align: center; opacity: 0;
+  color: #fff8ee; font: italic 600 clamp(17px, 3.4vmin, 30px) / 1.35 Georgia, 'Times New Roman', serif;
+  text-shadow: 0 2px 10px rgba(30, 15, 25, 0.75), 0 0 2px rgba(30, 15, 25, 0.8);
+}
+.story-caption.big { bottom: 50%; transform: translate(-50%, 50%); font-size: clamp(22px, 5vmin, 44px); }
+/* the opening line: big, golden, in the middle of the dark, like the sunflower song */
+.story-caption.title {
+  bottom: 50%; transform: translate(-50%, 50%); width: 94vw;
+  font: italic 700 clamp(34px, 9vmin, 92px) / 1.15 Georgia, 'Times New Roman', serif;
+  text-shadow: none; animation: story-title 8s ease-out both;
+}
+.story-caption.title .line {
+  background: linear-gradient(180deg, #fff3b0 0%, #ffd23f 45%, #f59a23 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 22px rgba(255, 190, 60, 0.45));
+}
+.story-caption.title::before, .story-caption.title::after {
+  content: '\1F33B'; display: block; font-size: 0.42em; font-style: normal; margin: 0.3em 0;
+}
+@keyframes story-title {
+  from { letter-spacing: 0.01em; transform: translate(-50%, 50%) scale(0.94); }
+  to { letter-spacing: 0.06em; transform: translate(-50%, 50%) scale(1.03); }
+}
+.story-caption small { display: block; margin-top: 0.45em; font-size: 0.7em; opacity: 0.92; }
+
+/* While the story plays, only the story shows (no joystick, buttons or HUD). */
+.story-on #ui > *:not(.story) { visibility: hidden; }
+
+/* ---- transitions between the story's sets (StoryPlayer #transition) ---- */
+.story-fx { position: absolute; inset: 0; opacity: 0; will-change: transform, opacity; }
+.story-fx.fx-streak { /* motion blur of a fast pan */
+  background:
+    repeating-linear-gradient(180deg, transparent 0 5%, rgba(255, 244, 222, 0.28) 5% 5.6%, transparent 5.6% 9%),
+    linear-gradient(90deg, rgba(255, 236, 200, 0.1), rgba(255, 236, 200, 0.7) 50%, rgba(255, 236, 200, 0.1));
+}
+.story-fx.fx-leaves { /* a leafy branch sweeping past the lens */
+  left: -35%; right: -35%;
+  background:
+    radial-gradient(ellipse 9% 22% at 16% 22%, #4f8f57 96%, transparent 100%),
+    radial-gradient(ellipse 10% 24% at 14% 74%, #3f7d4c 96%, transparent 100%),
+    radial-gradient(ellipse 11% 26% at 84% 30%, #3f7d4c 96%, transparent 100%),
+    radial-gradient(ellipse 9% 20% at 86% 78%, #4f8f57 96%, transparent 100%),
+    radial-gradient(ellipse 14% 18% at 40% 12%, #5c9c5f 96%, transparent 100%),
+    radial-gradient(ellipse 14% 18% at 62% 90%, #5c9c5f 96%, transparent 100%),
+    linear-gradient(90deg, transparent 10%, #36704a 20%, #2d6141 50%, #36704a 80%, transparent 90%);
+}
+.story-fx.fx-flash { background: radial-gradient(circle, #fffdf3 0%, #fff1c6 40%, #ffdb8f 78%, #f7c36e 100%); }
+.story-fx.fx-night { background: linear-gradient(180deg, #2b356e 0%, #1c2148 60%, #131733 100%); }
+.story-fx.fx-leak { background: radial-gradient(ellipse at 68% 28%, #fff5d8 0%, #ffc98c 40%, #f28d76 75%, #c9708a 100%); }

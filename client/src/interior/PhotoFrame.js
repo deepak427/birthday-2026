@@ -72,7 +72,8 @@ export class PhotoFrame {
 
     // Curtain pivots at its top edge so it can roll up.
     const curtainGeo = new PlaneGeometry(W, H).translate(0, -H / 2, 0);
-    this.curtain = new Mesh(curtainGeo, new MeshBasicMaterial({ map: coverTexture() }));
+    this.questionCover = coverTexture();
+    this.curtain = new Mesh(curtainGeo, new MeshBasicMaterial({ map: this.questionCover }));
     this.curtain.position.set(0, H / 2, 0.09);
     this.group.add(this.backing, this.holder, this.curtain);
   }
@@ -127,6 +128,12 @@ export class PhotoFrame {
   /** The photo's own rect on the wall, so the camera can fill the screen with it. */
   photoRect() {
     return { w: this.photo.scale.x, h: this.photo.scale.y, y: BOARD.y };
+  }
+
+  /** What the curtain shows: the big "?" (default), or e.g. the day 10 birthday card. */
+  setCoverArt(texture = null) {
+    this.curtain.material.map = texture ?? this.questionCover;
+    this.curtain.material.needsUpdate = true;
   }
 
   /** Instantly show/hide the curtain. */

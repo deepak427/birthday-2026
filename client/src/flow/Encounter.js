@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { config } from '@/core/config.js';
 import { gameState } from '@/state/GameState.js';
 import * as outdoor from './outdoor.js';
+import { startPartySong } from './partyScene.js';
 
 /**
  * Full sequence for one house visit:
@@ -32,6 +33,9 @@ export class Encounter {
       if (conquered) {
         await outdoor.kickDoor(ctx); // acquired: kick the door to pieces, no question inside
         await outdoor.walkInside(player, house, { brisk: true }); // straight in through the gap
+      } else if (house.openedByHim) {
+        startPartySong(this.audio); // day 10: the song is already playing inside as she steps in
+        await outdoor.walkInside(player, house); // he already picked the lock and opened it
       } else {
         await outdoor.unlockDoor(ctx); // unlocked, not acquired: pick the lock with the clip
         await outdoor.openDoor(house, this.audio);
@@ -46,7 +50,7 @@ export class Encounter {
       await fade.out(0.5);
 
       game.setView('world');
-      this.session.view.frame.pauseMedia(); // no video playing unseen in the background
+      this.session.view.pauseMedia(); // no video playing unseen in the background
       house.door.repair({ open: true }); // a kicked door is whole again (screen is still faded)
       // Always re-applied: after a wrong answer the gold lock is back on the door.
       house.setState(gameState.stateOf(house.day), gameState.unlockAt(house.day));
@@ -70,6 +74,7 @@ export class Encounter {
       player.autoSpeed = null;
       player.lift = 0;
       house.door.repair(); // never leave a broken door behind, even if something failed
+      house.openedByHim = false; // next visit: the usual lock again (if still not acquired)
       const ch = player.character;
       Object.assign(ch, { tilt: 0, jiggle: 0, headPitch: 0, kick: 0, poseRate: 9 });
       ch.setPose(null);

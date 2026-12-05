@@ -9,6 +9,7 @@ import { SWATCH } from '@/data/palette.js';
 import { hairParts, accessoryParts, faceDetailParts } from './characterParts.js';
 import {
   floralPrint, stripePrint, laceTrim, necklaceParts, shoeParts, chestPrint, beadNecklace,
+  GOWN, gownSparkles, sashParts, shirtFrontParts,
 } from './outfitParts.js';
 import { HairClip } from './HairClip.js';
 
@@ -26,33 +27,50 @@ function splitShoe(shoes) {
   return [parts.slice(0, major), parts.slice(major)];
 }
 
+/** Hip-to-knee length; the knee pivot sits here, the shin + shoe hang below it. */
+export const THIGH = 0.25;
+
+/**
+ * Leg with a knee: the hip pivot holds the thigh, the knee pivot holds shin + shoe
+ * (sole 0.52 below the hip, as before). Returns the hip pivot; `userData.knee` = knee pivot.
+ */
 function buildLeg(side, look) {
   const { type, color, wide } = look.bottom;
+  // under a skirt: bare legs; under a gown: gown-colored, so a stride looks like fabric moving
   const legColor = type === 'skirt' ? look.skin : color;
   const r = wide ? 0.115 : 0.085;
   const [shoe, shoeDetail] = splitShoe(look.shoes);
   const pivot = new Group();
   pivot.position.set(side * 0.1, 0.52, 0);
-  pivot.add(
-    inked([part(new CapsuleGeometry(r, 0.3, 4, 8), legColor, { pos: [0, -0.22, 0] }), ...shoe]),
-    ...fine(shoeDetail),
+  const knee = new Group();
+  knee.position.y = -THIGH;
+  // shoe parts are built relative to the hip; move them to the knee's space
+  const shiftUp = (g) => g.translate(0, THIGH, 0);
+  knee.add(
+    inked([part(new CapsuleGeometry(r * 0.95, 0.09, 4, 8), legColor, { pos: [0, -0.11, 0] }), ...shoe.map(shiftUp)]),
+    ...fine(shoeDetail.map(shiftUp)),
   );
+  pivot.add(inked([part(new CapsuleGeometry(r, 0.1, 4, 8), legColor, { pos: [0, -0.12, 0] })]), knee);
+  pivot.userData.knee = knee;
   return pivot;
 }
 
 function buildArm(side, look) {
   const quarter = look.sleeves === 'threeQuarter';
+  const long = look.sleeves === 'long';
   const pivot = new Group();
   pivot.position.set(side * 0.26, 0.95, 0);
   const cuff = quarter && look.lace
     ? [part(new TorusGeometry(0.068, 0.01, 6, 16), look.lace, { pos: [0, -0.255, 0], rot: [Math.PI / 2, 0, 0] })]
-    : [];
+    : long && look.shirtFront
+      ? [part(new TorusGeometry(0.058, 0.012, 6, 16), look.shirtFront.shirt, { pos: [0, -0.325, 0], rot: [Math.PI / 2, 0, 0] })]
+      : [];
   pivot.add(
     inked([
       part(new CapsuleGeometry(0.07, quarter ? 0.17 : 0.1, 4, 8), look.top, {
         pos: [0, quarter ? -0.14 : -0.1, 0],
       }),
-      part(new CapsuleGeometry(0.055, quarter ? 0.05 : 0.12, 4, 8), look.skin, {
+      part(new CapsuleGeometry(long ? 0.06 : 0.055, quarter ? 0.05 : 0.12, 4, 8), long ? look.top : look.skin, {
         pos: [0, quarter ? -0.31 : -0.27, 0],
       }),
       part(sphere(0.062), look.skin, { pos: [0, -0.37, 0] }),
@@ -70,7 +88,10 @@ function buildArm(side, look) {
 function buildBody(look) {
   const parts = [part(new CapsuleGeometry(0.19, 0.26, 4, 10), look.top, { pos: [0, 0.78, 0] })];
   const { type, color } = look.bottom;
-  if (look.tunic) {
+  if (type === 'gown') {
+    const h = GOWN.top - GOWN.bottom;
+    parts.push(part(new CylinderGeometry(GOWN.rTop, GOWN.rBottom, h, 20), color, { pos: [0, GOWN.bottom + h / 2, 0] }));
+  } else if (look.tunic) {
     parts.push(part(new CylinderGeometry(0.2, 0.26, 0.36, 14), look.top, { pos: [0, 0.55, 0] }));
   } else {
     parts.push(
@@ -89,6 +110,9 @@ function buildBody(look) {
   if (look.necklace) details.push(...necklaceParts());
   if (look.chestPrint) details.push(...chestPrint(look.chestPrint));
   if (look.beads) details.push(...beadNecklace());
+  if (look.sparkles) details.push(...gownSparkles(look.sparkles));
+  if (look.sash) details.push(...sashParts(look.sash));
+  if (look.shirtFront) details.push(...shirtFrontParts(look.shirtFront));
 
   const group = new Group();
   group.add(inked(parts), ...fine(details));
@@ -143,5 +167,8 @@ export function buildRig(look) {
     hairClip = new HairClip(look.hairClip);
     hairClip.mount(head);
   }
-  return { root, body, head, lips, legL, legR, armL, armR, handR: armR.userData.hand, hairClip };
+  return {
+    root, body, head, lips, legL, legR, armL, armR, handR: armR.userData.hand, hairClip,
+    kneeL: legL.userData.knee, kneeR: legR.userData.knee,
+  };
 }

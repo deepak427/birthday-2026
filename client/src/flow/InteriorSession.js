@@ -4,6 +4,7 @@ import { gameState } from '@/state/GameState.js';
 import { loadPhoto } from '@/interior/photos.js';
 import { RoomRoam } from '@/interior/RoomRoam.js';
 import { wait } from '@/utils/async.js';
+import { prepareParty, playParty } from './partyScene.js';
 
 const OFFLINE_LETTER = {
   title: 'Oops',
@@ -17,8 +18,8 @@ const OFFLINE_LETTER = {
  * The server decides everything: the question, whether the answer is right, the letter.
  */
 export class InteriorSession {
-  constructor({ view, puzzle, letter, audio, input, prompt, buttons }) {
-    Object.assign(this, { view, puzzle, letter, audio, input, prompt, buttons });
+  constructor({ view, puzzle, letter, audio, input, prompt, buttons, story }) {
+    Object.assign(this, { view, puzzle, letter, audio, input, prompt, buttons, story });
     this.roam = new RoomRoam({ view, input, prompt, buttons, audio });
     this.photo = null;
   }
@@ -30,6 +31,7 @@ export class InteriorSession {
    */
   async prepare(house, conquered) {
     this.view.begin(house); // curtain down, frame blank
+    if (this.view.isParty) return prepareParty({ view: this.view, audio: this.audio, conquered });
     this.photo = await loadPhoto(house.day);
     if (conquered) this.view.frame.setPhoto(this.photo);
   }
@@ -37,8 +39,28 @@ export class InteriorSession {
   async play(house, conquered) {
     const { view, audio } = this;
     const { day } = house;
-    await view.walkIn();
+    this.storyShown = false; // day 10: the story plays after her first read of the letter, each visit
+    if (view.isParty) {
+      await playParty({ view, audio, day, conquered }); // day 10: no question
+    } else {
+      const outcome = await this.#enter(day, conquered);
+      if (outcome !== 'correct') return outcome;
+    }
 
+    await view.focus('room', 1.4);
+    await wait(0.3);
+    await view.showEnvelope();
+    audio.sfx('pop');
+
+    // Her turn: walk around; nothing opens until she goes there and presses the button.
+    await this.roam.run({ openLetter: () => this.#readLetter(day) });
+    return 'left';
+  }
+
+  /** Normal houses: the photo (acquired) or the puzzle first. 'correct' = go on to the letter. */
+  async #enter(day, conquered) {
+    const { view, audio } = this;
+    await view.walkIn();
     if (conquered) {
       view.frame.cover(false);
       await view.focus('board', 1.2, view.frame.photoRect());
@@ -54,15 +76,7 @@ export class InteriorSession {
       await view.focus('board', 1.0, view.frame.photoRect()); // photo fills the screen
       await wait(2.4); // let her look at the photo up close
     }
-
-    await view.focus('room', 1.4);
-    await wait(0.3);
-    await view.showEnvelope();
-    audio.sfx('pop');
-
-    // Her turn: walk around; nothing opens until she goes there and presses the button.
-    await this.roam.run({ openLetter: () => this.#readLetter(day) });
-    return 'left';
+    return 'correct';
   }
 
   /** Camera moves up to the board, the server hands out a question, the clock starts. */
@@ -98,6 +112,11 @@ export class InteriorSession {
     } catch {
       letter = OFFLINE_LETTER;
     }
-    return this.letter.open(letter);
+    await this.letter.open(letter);
+    if (this.view.isParty && letter !== OFFLINE_LETTER && !this.storyShown) {
+      this.storyShown = true;
+      // she closes her eyes... (story/StoryPlayer.js), and wakes up hand in hand with him
+      await this.story.play({ beforeWake: () => this.view.standTogether() });
+    }
   }
 }

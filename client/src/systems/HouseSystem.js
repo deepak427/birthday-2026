@@ -89,7 +89,9 @@ export class HouseSystem {
       const left = countdownLabel(at - gameState.now());
       this.prompt.show(`\u{1F512} Opens ${dateLabel(at)}, 12:00 AM  \u00B7  in ${left}`);
     } else if (house.state === 'available') {
-      this.prompt.show(`${label('confirm')} to pick the lock`);
+      this.prompt.show(house.openedByHim
+        ? `\u{1F496} ${label('confirm')} to go inside`
+        : `${label('confirm')} to pick the lock`);
       if (pressed) this.#start(house);
     } else {
       // Acquired: no lock any more, she kicks the door open.

@@ -37,6 +37,16 @@ const COLORS = {
   // him (from the photo): teal-grey tee, dark jeans, light stubble, bead necklace
   skinHim: '#e8b593', shirtTeal: '#557f7b', pantsHim: '#5a6274', stubble: '#b7917c',
   beadBrown: '#7a3d2c',
+  // day 10 party wear + the rose
+  partyRose: '#f7a9c6', partyRoseDark: '#e27fa7', blazer: '#3e4b6e', bowTie: '#b23a5a',
+  pantsParty: '#303346', roseRed: '#e84a70', roseDark: '#b8304f',
+  // soft pastels for the birthday decorations (easy on the eyes)
+  pastelPink: '#f9c6d8', pastelYellow: '#fbe7a6', pastelBlue: '#bcd6f5', pastelLilac: '#d8c8f0',
+  pastelMint: '#bfe8d2', pastelPeach: '#fbd0b4',
+  // day 10 story ("if we were together")
+  sunPetal: '#ffc23d', sunCenter: '#6b4426', road: '#8f8c99', noodle: '#f3d27c',
+  roti: '#e8c07a', rotiBurnt: '#4b3b35', hairGray: '#c9c4cc', scooty: '#ef8f8f',
+  smoke: '#d9d6de', packetPulse: '#7fcf6e', packetCrax: '#ffb43d', kidBlue: '#8fc1f2',
 };
 
 export const PALETTE = Object.values(COLORS);

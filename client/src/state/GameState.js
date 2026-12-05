@@ -10,6 +10,7 @@ class GameState {
     this.days = new Map(); // day -> { unlockAt, state }
     this.offset = 0; // serverNow - Date.now()
     this.balmAppliedAt = 0;
+    this.hasRose = false;
     this.loaded = false;
   }
 
@@ -23,6 +24,7 @@ class GameState {
     const s = await api.state();
     this.offset = s.now - Date.now();
     this.days = new Map(s.days.map((d) => [d.day, { unlockAt: d.unlockAt, state: d.state }]));
+    this.hasRose = this.hasRose || s.hasRose; // never taken back once given
     // Local Date.now() time of the last lip balm (server sends its age).
     this.balmAppliedAt = s.balmAgeMs == null ? 0 : Date.now() - s.balmAgeMs;
     this.loaded = true;

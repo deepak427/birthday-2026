@@ -5,6 +5,18 @@ import { WALL_H, TABLE } from './layout.js';
 const box = new BoxGeometry(1, 1, 1);
 const cyl = (r, h, n = 16) => new CylinderGeometry(r, r, h, n);
 
+/** Side table with a lamp at TABLE (the letter sits here too). */
+export function tableParts() {
+  return [
+    part(cyl(0.65, 0.07, 20), 'woodDark', { pos: [TABLE.x, TABLE.top, TABLE.z] }),
+    part(cyl(0.07, TABLE.top, 8), 'wood', { pos: [TABLE.x, TABLE.top / 2, TABLE.z] }),
+    part(cyl(0.3, 0.06, 12), 'wood', { pos: [TABLE.x, 0.03, TABLE.z] }),
+    part(cyl(0.12, 0.04), 'stoneDark', { pos: [TABLE.x - 0.4, TABLE.top + 0.05, TABLE.z - 0.1] }),
+    part(cyl(0.025, 0.45), 'stoneDark', { pos: [TABLE.x - 0.4, TABLE.top + 0.28, TABLE.z - 0.1] }),
+    part(new SphereGeometry(0.17, 12, 10), 'lampGlow', { pos: [TABLE.x - 0.4, TABLE.top + 0.58, TABLE.z - 0.1] }),
+  ];
+}
+
 /** Static dollhouse room: open on the +Z side (camera side). Back wall front face at z = -3.5. */
 export function buildRoom(wallColor) {
   const wall = (x, z, sx, sz) =>
@@ -22,13 +34,7 @@ export function buildRoom(wallColor) {
     part(box, 'glass', { pos: [-3.65, 2.7, -3.4], scale: [1.25, 1.55, 0.1] }),
     part(box, 'white', { pos: [-3.65, 2.7, -3.36], scale: [0.08, 1.55, 0.06] }),
     part(box, 'white', { pos: [-3.65, 2.7, -3.36], scale: [1.25, 0.08, 0.06] }),
-    // side table with a lamp (the letter sits here too)
-    part(cyl(0.65, 0.07, 20), 'woodDark', { pos: [TABLE.x, TABLE.top, TABLE.z] }),
-    part(cyl(0.07, TABLE.top, 8), 'wood', { pos: [TABLE.x, TABLE.top / 2, TABLE.z] }),
-    part(cyl(0.3, 0.06, 12), 'wood', { pos: [TABLE.x, 0.03, TABLE.z] }),
-    part(cyl(0.12, 0.04), 'stoneDark', { pos: [TABLE.x - 0.4, TABLE.top + 0.05, TABLE.z - 0.1] }),
-    part(cyl(0.025, 0.45), 'stoneDark', { pos: [TABLE.x - 0.4, TABLE.top + 0.28, TABLE.z - 0.1] }),
-    part(new SphereGeometry(0.17, 12, 10), 'lampGlow', { pos: [TABLE.x - 0.4, TABLE.top + 0.58, TABLE.z - 0.1] }),
+    ...tableParts(),
   ];
 
   // Potted plants.

@@ -13,10 +13,15 @@ export function createEnvelope() {
     part(box, 'leafPinkLight', { pos: [0, 0.03, 0.0], scale: [0.5, 0.03, 0.3] }),
     part(new SphereGeometry(0.07, 8, 6), 'red', { pos: [0, 0.06, 0], scale: [1, 0.5, 1] }),
   ]));
-  group.position.set(TABLE.x + 0.2, TABLE.top + 0.06, TABLE.z + 0.1);
   group.rotation.y = 0.3;
   group.visible = false;
+  placeEnvelope(group);
   return group;
+}
+
+/** Puts the letter on the current room's table (layout.js). */
+export function placeEnvelope(envelope) {
+  envelope.position.set(TABLE.x + 0.2, TABLE.top + 0.06, TABLE.z + 0.1);
 }
 
 export function popIn(object) {

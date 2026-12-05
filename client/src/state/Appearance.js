@@ -15,6 +15,12 @@ class Appearance {
     api.applyBalm().catch((err) => console.warn('[balm] not saved', err.message));
   }
 
+  /** The rose from him (day 10): shown in her hair right away, saved in the DB. */
+  giveRose() {
+    gameState.hasRose = true;
+    api.giveRose().catch((err) => console.warn('[rose] not saved', err.message));
+  }
+
   /** Glow strength 0..1 (fades in on application, fades out at the end). */
   lipGlow() {
     if (!gameState.balmAppliedAt) return 0;

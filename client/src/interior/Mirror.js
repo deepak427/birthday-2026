@@ -2,7 +2,7 @@ import {
   Group, Mesh, PlaneGeometry, BoxGeometry, ShaderMaterial, PerspectiveCamera, WebGLRenderTarget,
 } from 'three';
 import { part, buildMesh } from '@/world/builders/parts.js';
-import { MIRROR, MIRROR_STAND } from './layout.js';
+import { MIRROR, MIRROR_STAND, ROOM } from './layout.js';
 
 const vertexShader = `
   varying vec2 vUv;
@@ -30,7 +30,6 @@ const fragmentShader = `
 export class Mirror {
   constructor() {
     this.group = new Group();
-    this.group.position.set(MIRROR.x, MIRROR.y, MIRROR.z);
     this.group.rotation.y = -Math.PI / 2; // hung on the right wall, glass facing -X (into the room)
     this.group.add(buildMesh([
       part(new BoxGeometry(1, 1, 1), 'wood', { scale: [MIRROR.w + 0.2, MIRROR.h + 0.2, 0.1] }),
@@ -46,10 +45,16 @@ export class Mirror {
     this.group.add(glass);
 
     this.camera = new PerspectiveCamera(65, MIRROR.w / MIRROR.h, 0.05, 20);
-    // Inside the right wall (back faces are culled), aimed at her face.
-    this.camera.position.set(4.6, 1.75, MIRROR.z);
-    this.camera.lookAt(MIRROR_STAND.x, 1.7, MIRROR_STAND.z);
     this.active = false;
+    this.place();
+  }
+
+  /** Hangs it where the current room (layout.js) has its mirror. */
+  place() {
+    this.group.position.set(MIRROR.x, MIRROR.y, MIRROR.z);
+    // Inside the right wall (back faces are culled), aimed at her face.
+    this.camera.position.set(ROOM.halfW, 1.75, MIRROR.z);
+    this.camera.lookAt(MIRROR_STAND.x, 1.7, MIRROR_STAND.z);
   }
 
   setActive(on) {

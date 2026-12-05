@@ -1,5 +1,6 @@
 import { Vector3 } from 'three';
 import { gameState } from '@/state/GameState.js';
+import { isBirthday } from '@/state/birthday.js';
 import { latLonToDir, offsetDir } from '@/math/sphere.js';
 import { config } from '@/core/config.js';
 import { SPAWN } from '@/data/biomes.js';
@@ -22,6 +23,7 @@ export class CompanionSystem {
     this.him = new Companion(planet);
     planet.placeEntity(this.him.object, this.#homeDir(), { yaw: 0 });
     this.busy = false;
+    this.waitingAt = null; // day 10: the house he's waiting beside
     this.onFrame = null; // per-frame hook used by the carry scene
     this.showingPrompt = false;
   }
@@ -61,7 +63,21 @@ export class CompanionSystem {
     this.him.update(dt);
     this.onFrame?.();
     const pressed = this.input.consumePress('carry'); // always drained
-    if (this.busy || this.houses.busy) return;
+    if (this.busy) return;
+
+    // Day 10: he waits by the door until she goes inside or walks off, then goes home.
+    if (this.waitingAt) {
+      const away = this.him.position.distanceTo(this.player.position) > 16;
+      if (this.houses.busy || away) {
+        if (away) this.sparkles.burst(this.him.position.clone().multiplyScalar(1.02), 24, '#ffd86b', 2);
+        this.waitingAt = null;
+        this.#goHome();
+      } else {
+        this.him.face(this.player.position);
+        return this.#setPrompt(false); // no "take me" hint right next to the door
+      }
+    }
+    if (this.houses.busy) return;
 
     const near = this.him.position.distanceTo(this.player.position) < TALK_DISTANCE;
     if (near && this.input.enabled) {
@@ -84,6 +100,7 @@ export class CompanionSystem {
   async #carry() {
     const house = this.#todaysHouse();
     if (!house) return;
+    const birthday = isBirthday();
     this.busy = true;
     this.houses.busy = true;
     this.#setPrompt(false);
@@ -95,20 +112,27 @@ export class CompanionSystem {
         camRig: this.camRig, camera: this.camRig.camera, fade: this.fade,
         audio: this.audio, sparkles: this.sparkles,
         onFrame: (fn) => (this.onFrame = fn),
+        rose: birthday && !gameState.hasRose, // the birthday: the rose, once
+        finale: birthday, // the birthday: he stays, picks the lock and bows her in
       });
+      if (birthday) this.waitingAt = house; // stays by the door
     } catch (err) {
       console.error('[carry] failed', err);
+      this.waitingAt = null;
     } finally {
       this.onFrame = null;
       this.player.carried = false;
       this.player.lift = 0;
-      Object.assign(this.player.character, { headPitch: 0 });
+      Object.assign(this.player.character, { headPitch: 0, poseRate: 9 });
+      this.him.character.kneel = 0;
       this.player.character.setPose(null);
       this.camRig.follow = null;
       this.camRig.forceFollow = false;
       this.him.speed = 0;
       this.him.character.setPose(null);
-      this.#goHome();
+      Object.assign(this.him.character, { tilt: 0, headPitch: 0, jiggle: 0, poseRate: 9 });
+      this.player.character.rig.hairClip?.reset(); // the clip always ends up back in her hair
+      if (!this.waitingAt) this.#goHome();
       this.input.enabled = true;
       this.input.clearPresses();
       this.houses.busy = false;

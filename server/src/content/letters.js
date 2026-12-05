@@ -1,4 +1,3 @@
-import { story } from './story.js';
 
 /**
  * One letter per day, shown after the photo reveal. Placeholder text: replace with your own words.
@@ -70,5 +69,8 @@ export const LETTERS = {
       'Darkness ahead.',
     ],
   },
-  10: { title: 'Happy Birthday!', lines: [`Happy Birthday, ${story.her}!`, 'You found the secret house. Of course you did.', 'I will see you very soon. Write the rest of this letter in your own words.'] },
+  10: {
+    title: 'Happy Birthday!',
+    lines: ['Hey Foti, do you know what our world would be like if we had been living the way we thought?'],
+  },
 };

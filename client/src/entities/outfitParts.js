@@ -88,6 +88,43 @@ export function beadNecklace() {
   return parts;
 }
 
+/** Gown: radius at height y (narrow at the waist, wide at the hem). */
+export const GOWN = { top: 0.62, bottom: 0.06, rTop: 0.19, rBottom: 0.4 };
+const gownRadius = (y) => GOWN.rTop + ((GOWN.top - y) / (GOWN.top - GOWN.bottom)) * (GOWN.rBottom - GOWN.rTop);
+
+/** Tiny gold sparkles scattered over the gown. */
+export function gownSparkles(color) {
+  const parts = [];
+  [0.56, 0.47, 0.38, 0.29, 0.2, 0.12].forEach((y, row) => {
+    const count = 9 + row * 2;
+    for (let i = 0; i < count; i++) {
+      const a = ((i + (row % 2) * 0.5) / count) * TAU;
+      parts.push(part(dot, color, {
+        pos: onSurface(a, y, gownRadius(y) + 0.004), rot: [0, -a, 0], scale: [0.012, 0.012, 0.004],
+      }));
+    }
+  });
+  return parts;
+}
+
+/** Thin sash around the waist. */
+export const sashParts = (color) => [
+  part(new TorusGeometry(0.2, 0.016, 6, 24), color, { pos: [0, GOWN.top, 0], rot: [Math.PI / 2, 0, 0] }),
+];
+
+/** Shirt front under a blazer: white V, bow tie, a little pocket square. */
+export function shirtFrontParts({ shirt, tie, pocket }) {
+  const parts = [
+    part(box, shirt, { pos: [0, 0.86, -0.188], scale: [0.1, 0.22, 0.012] }),
+    part(dot, tie, { pos: [-0.032, 0.955, -0.192], scale: [0.034, 0.022, 0.014] }),
+    part(dot, tie, { pos: [0.032, 0.955, -0.192], scale: [0.034, 0.022, 0.014] }),
+    part(dot, tie, { pos: [0, 0.955, -0.198], scale: [0.014, 0.014, 0.014] }),
+    ...[0.84, 0.77].map((y) => part(dot, 'black', { pos: [0, y, -0.196], scale: [0.009, 0.009, 0.005] })),
+  ];
+  if (pocket) parts.push(part(box, pocket, { pos: [-0.1, 0.86, -0.17], rot: [0, 0.5, 0.3], scale: [0.04, 0.03, 0.01] }));
+  return parts;
+}
+
 export function necklaceParts() {
   return [
     part(new TorusGeometry(0.188, 0.009, 6, 20), 'gold', { pos: [0, 0.97, 0], rot: [Math.PI / 2, 0, 0] }),

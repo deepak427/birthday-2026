@@ -4,6 +4,11 @@
  */
 export const VIDEO_DAYS = [6];
 
+/** The birthday: party wear, the birthday song, and the rose instead of the usual carry. */
+export const BIRTHDAY_DAY = 10;
+/** Play the birthday song (audio/bgm-day10.mp3) on day 10. Off for now: bgm.mp3 everywhere. */
+export const USE_BIRTHDAY_SONG = false;
+
 /** Rooms get a mirror (lip balm) from this day on, this day included. */
 export const MIRROR_FROM_DAY = 5;
 

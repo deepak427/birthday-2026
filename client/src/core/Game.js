@@ -13,6 +13,7 @@ import { LightingSystem } from '@/systems/LightingSystem.js';
 import { DayNightSystem } from '@/systems/DayNightSystem.js';
 import { HouseSystem } from '@/systems/HouseSystem.js';
 import { CompanionSystem } from '@/systems/CompanionSystem.js';
+import { BirthdaySystem } from '@/systems/BirthdaySystem.js';
 import { SparkleBurst } from '@/fx/SparkleBurst.js';
 import { AudioManager } from '@/audio/AudioManager.js';
 import { InteriorView } from '@/interior/InteriorView.js';
@@ -25,6 +26,7 @@ import { Fade } from '@/ui/Fade.js';
 import { Hud } from '@/ui/Hud.js';
 import { BoardPuzzle } from '@/interior/BoardPuzzle.js';
 import { LetterPanel } from '@/ui/LetterPanel.js';
+import { StoryPlayer } from '@/story/StoryPlayer.js';
 
 /** Composition root: builds both scenes (world + house interior) and wires systems together. */
 export class Game {
@@ -52,6 +54,7 @@ export class Game {
       update: (dt) => this.#update(dt),
       render: () => {
         if (this.view === 'world') this.renderer.render(this.scene, this.camera);
+        else if (this.view === 'story') this.story.render(this.renderer);
         else this.interior.render(this.renderer);
       },
     });
@@ -65,13 +68,14 @@ export class Game {
     const hud = new Hud(ui);
     const buttons = new ActionButtons(ui, input);
     this.interior = new InteriorView();
+    this.story = new StoryPlayer({ game: this, audio, ui }); // day 10, after the letter
     const camRig = new CameraRig(camera, player, input, planet);
 
     const session = new InteriorSession({
       view: this.interior,
       puzzle: new BoardPuzzle(this.interior, audio, this.renderer.domElement),
       letter: new LetterPanel(ui, input),
-      audio, input, prompt, buttons,
+      audio, input, prompt, buttons, story: this.story,
     });
     const encounter = new Encounter({
       game: this, planet, player, camRig, input, fade, audio, prompt, session, hud,
@@ -86,6 +90,7 @@ export class Game {
     // Order matters: movement -> him -> houses -> camera -> lighting -> world animation.
     this.systems = [
       new MovementSystem(player, planet, input, camera),
+      new BirthdaySystem({ player, companion, audio, planet, scene }),
       companion,
       houses,
       camRig,
@@ -102,6 +107,7 @@ export class Game {
 
   #update(dt) {
     if (this.view === 'world') this.systems.forEach((s) => s.update(dt));
+    else if (this.view === 'story') this.story.update(dt);
     else this.interior.update(dt);
   }
 

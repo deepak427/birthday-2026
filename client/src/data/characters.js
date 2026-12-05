@@ -44,3 +44,30 @@ export const LOOKS = {
     accessories: [],
   },
 };
+
+/**
+ * Day 10 (birthday) party wear. She: a soft rose-pink gown with gold sparkles and a gold
+ * sash, pink cartoon sneakers. He: navy blazer, white shirt, rose-red bow tie, dark trousers.
+ */
+LOOKS.herParty = {
+  ...LOOKS.her,
+  top: 'partyRose',
+  pattern: null,
+  lace: null,
+  tunic: false,
+  sleeves: 'short',
+  bottom: { type: 'gown', color: 'partyRose' },
+  sparkles: 'gold',
+  sash: 'gold',
+  shoes: { style: 'cartoon', base: 'white', sole: 'shoePink', accent: 'partyRoseDark' },
+};
+LOOKS.himParty = {
+  ...LOOKS.him,
+  top: 'blazer',
+  chestPrint: null,
+  beads: false,
+  sleeves: 'long',
+  shirtFront: { shirt: 'white', tie: 'bowTie', pocket: 'partyRose' },
+  bottom: { type: 'pants', color: 'pantsParty' },
+  shoes: 'black',
+};

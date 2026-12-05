@@ -27,6 +27,7 @@ export async function getState(now) {
   return {
     now,
     days: days.map((d) => ({ day: d._id, unlockAt: d.unlockAt.getTime(), state: stateOf(d, solved, now) })),
+    hasRose: Boolean(player?.roseAt), // he gave her the rose (day 10); she keeps it in her hair
     // How long ago (real time) she applied lip balm; relative, so device clocks don't matter.
     balmAgeMs: player?.balmAppliedAt ? Date.now() - player.balmAppliedAt.getTime() : null,
   };
@@ -52,12 +53,16 @@ async function pickQuestion() {
   return q;
 }
 
+/** Her birthday: no question in this house, she only has to get there (see celebrate). */
+export const PARTY_DAY = 10;
+
 /** Starts a timed attempt for an unlocked, not yet acquired day. Never sends the answer. */
 export async function startAttempt(dayNum, now) {
   const day = await getDay(dayNum);
   const state = stateOf(day, await solvedDays(), now);
   if (state === 'locked') throw new HttpError(403, 'day_locked');
   if (state === 'conquered') throw new HttpError(409, 'already_solved');
+  if (dayNum === PARTY_DAY) throw new HttpError(409, 'no_puzzle_today');
 
   const q = await pickQuestion();
   const startedAt = new Date();
@@ -114,6 +119,17 @@ export async function answerAttempt(attemptId, choice) {
     : { outcome };
 }
 
+/** The birthday house is acquired by arriving at the party (once it has opened). */
+export async function celebrate(dayNum, now) {
+  if (dayNum !== PARTY_DAY) throw new HttpError(403, 'not_a_party_day');
+  const day = await getDay(dayNum);
+  if (stateOf(day, await solvedDays(), now) === 'locked') throw new HttpError(403, 'day_locked');
+  await collections().progress.updateOne(
+    { _id: dayNum }, { $setOnInsert: { solvedAt: new Date(), celebrated: true } }, { upsert: true },
+  );
+  return { state: 'conquered' };
+}
+
 /** The day's letter, only once that day is conquered. */
 export async function getLetter(dayNum) {
   const [day, solved] = await Promise.all([getDay(dayNum), solvedDays()]);
@@ -125,6 +141,14 @@ export async function applyBalm() {
   const balmAppliedAt = new Date();
   await collections().player.updateOne({ _id: 'her' }, { $set: { balmAppliedAt } }, { upsert: true });
   return { balmAppliedAt: balmAppliedAt.getTime() };
+}
+
+/** He gave her the rose (first time only; stays forever). */
+export async function giveRose() {
+  await collections().player.updateOne(
+    { _id: 'her' }, { $min: { roseAt: new Date() } }, { upsert: true }, // keeps the first time
+  );
+  return { hasRose: true };
 }
 
 /** Debug only: wipes her progress (content stays). */

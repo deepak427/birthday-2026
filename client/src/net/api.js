@@ -39,7 +39,10 @@ export const api = {
   startAttempt: (day) => request('POST', `/days/${day}/attempts`),
   /** { outcome: 'correct' | 'wrong' | 'timeout', answer?, explain? } */
   answer: (attemptId, choice) => request('POST', `/attempts/${attemptId}/answer`, { choice }),
+  /** Day 10 only: acquired by arriving at the party (no question). */
+  celebrate: (day) => request('POST', `/days/${day}/celebrate`),
   letter: (day) => request('GET', `/days/${day}/letter`),
   applyBalm: () => request('POST', '/balm'),
+  giveRose: () => request('POST', '/rose'),
   resetProgress: () => request('POST', '/debug/reset'),
 };

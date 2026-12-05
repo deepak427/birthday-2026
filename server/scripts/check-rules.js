@@ -62,6 +62,12 @@ check('letter unlocked after acquiring', (await call('GET', '/days/1/letter')).s
 check('acquired stays acquired on later days', (await states(9))[0] === 'c', await states(9));
 check('acquired even before its unlock time (permanent)', (await states(1))[0] === 'c');
 check('bad input rejected', (await call('POST', '/attempts/xyz/answer', { body: { choice: 1 } })).status === 400);
+// Day 10: no question; arriving at the party acquires it, but only once it has opened.
+check('birthday gives no question', (await call('POST', '/days/10/attempts', { day: 10 })).status === 409);
+check('birthday party not before its day', (await call('POST', '/days/10/celebrate', { day: 9 })).status === 403);
+check('only the birthday can be celebrated', (await call('POST', '/days/5/celebrate', { day: 10 })).status === 403);
+check('arriving on the birthday acquires it', (await call('POST', '/days/10/celebrate', { day: 10 })).status === 200
+  && (await states(10))[9] === 'c' && (await call('GET', '/days/10/letter')).status === 200);
 
 await call('POST', '/debug/reset');
 console.log(failures ? `\n${failures} check(s) FAILED` : '\nAll checks passed (progress reset again).');

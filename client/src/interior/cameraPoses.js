@@ -1,8 +1,5 @@
 import { Vector3 } from 'three';
-import { BOARD, MIRROR, MIRROR_STAND } from './layout.js';
-
-/** Room half-width the camera may show; on narrow screens the camera pans to follow her. */
-export const ROOM_HALF_W = 4.6;
+import { BOARD, MIRROR, MIRROR_STAND, ROOM, HIM_SPOT, STAGE } from './layout.js';
 
 /**
  * Camera framings for the room, computed for the current screen aspect.
@@ -10,6 +7,8 @@ export const ROOM_HALF_W = 4.6;
  * board  = close-up of a rect on the back wall (`rect` = { w, h, y }: the board, the
  *          puzzle sheet, or the photo itself, so each fills the screen as much as it can)
  * mirror = over-the-shoulder view of her at the mirror
+ * stage  = (day 10 party room) him on the stage, seen from in front of her side
+ * The room width comes from layout.js (ROOM.halfW); on narrow screens the camera pans after her.
  */
 export function cameraPose(name, aspect, fov, rect = BOARD) {
   const tanHalf = Math.tan((fov * Math.PI) / 360);
@@ -33,11 +32,18 @@ export function cameraPose(name, aspect, fov, rect = BOARD) {
     return { pos: target.clone().add(offset), target };
   }
 
+  if (name === 'stage') {
+    const target = new Vector3(HIM_SPOT.x - 0.6, STAGE.h + 1.0, HIM_SPOT.z);
+    const offset = new Vector3(-2.7, 0.55, 3.2).multiplyScalar(Math.max(1, 1.2 / aspect));
+    return { pos: target.clone().add(offset), target };
+  }
+
   // room. Wide screens: fit the full room width (never closer than 7.5).
   // Portrait: a closer view (she stays a good size) that pans sideways after her.
+  const wide = ROOM.halfW / 4.6;
   const dist = aspect >= 1
-    ? Math.min(18, Math.max(7.5, 4.8 / (aspect * tanHalf)))
-    : 10.5 + (1 - aspect) * 3;
+    ? Math.min(18 * wide, Math.max(7.5, (ROOM.halfW + 0.2) / (aspect * tanHalf)))
+    : (10.5 + (1 - aspect) * 3) * wide;
   return {
     pos: new Vector3(0, 2.2 + dist * 0.07, dist),
     target: new Vector3(0, 1.8, -1.5),
@@ -48,5 +54,5 @@ export function cameraPose(name, aspect, fov, rect = BOARD) {
 export function roomPanLimit(aspect, fov) {
   const tanHalf = Math.tan((fov * Math.PI) / 360);
   const dist = cameraPose('room', aspect, fov).pos.z - -1.5; // distance to the look-at point
-  return Math.max(0, ROOM_HALF_W - dist * tanHalf * aspect);
+  return Math.max(0, ROOM.halfW - dist * tanHalf * aspect);
 }

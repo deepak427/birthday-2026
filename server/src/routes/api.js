@@ -14,6 +14,10 @@ api.post('/days/:day/attempts', route(async (req, res) => {
   res.status(201).json(await game.startAttempt(parseDay(req.params.day), nowFor(req)));
 }));
 
+api.post('/days/:day/celebrate', route(async (req, res) => {
+  res.json(await game.celebrate(parseDay(req.params.day), nowFor(req)));
+}));
+
 api.post('/attempts/:id/answer', route(async (req, res) => {
   const choice = parseChoice(req.body?.choice ?? null);
   res.json(await game.answerAttempt(parseObjectId(req.params.id), choice));
@@ -25,6 +29,10 @@ api.get('/days/:day/letter', route(async (req, res) => {
 
 api.post('/balm', route(async (_req, res) => {
   res.json(await game.applyBalm());
+}));
+
+api.post('/rose', route(async (_req, res) => {
+  res.json(await game.giveRose());
 }));
 
 api.post('/debug/reset', route(async (_req, res) => {
