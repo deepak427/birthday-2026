@@ -41,7 +41,7 @@ function fill(note) {
   body.replaceChildren(...note.lines.map((line) => {
     const p = document.createElement('p');
     p.textContent = typeof line === 'string' ? line : line.text;
-    if (line.bold) p.classList.add('bold');
+    if (line.style) p.classList.add(line.style); // 'question' | 'answer': highlighted
     return p;
   }));
 }

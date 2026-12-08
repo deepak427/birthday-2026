@@ -4,6 +4,8 @@
   --safe-b: env(safe-area-inset-bottom, 0px);
   --ink: #5a3d55;
   --rose: #e07a9f;
+  --hand: 'Kalam', 'Segoe Print', 'Bradley Hand', Georgia, serif; /* handwritten letter */
+  --script: 'Dancing Script', 'Brush Script MT', Georgia, serif;
 }
 * { box-sizing: border-box; }
 html, body {
@@ -91,17 +93,32 @@ body { overflow-x: hidden; }
 .bd-letter.show .bd-photo { transform: rotate(-3deg); opacity: 1; }
 .bd-photo img { display: block; width: 100%; height: auto; border-radius: 2px; }
 .bd-letter h1 {
-  margin: 0 0 18px; text-align: center; font-size: clamp(28px, 7.5vw, 42px); color: var(--rose);
-  font-style: italic;
+  margin: 0 0 18px; text-align: center; font: 600 clamp(34px, 9vw, 52px) / 1.1 var(--script);
+  color: var(--rose);
 }
 .bd-body p {
-  margin: 0 0 16px; font-size: clamp(16px, 4.3vw, 19px); line-height: 1.65;
+  margin: 0 0 14px; font: 300 clamp(17px, 4.5vw, 20px) / 1.6 var(--hand); color: var(--ink);
   opacity: 0; transform: translateY(12px); transition: opacity 0.7s, transform 0.7s;
 }
 .bd-body p.in { opacity: 1; transform: none; }
-.bd-body p.bold { font-weight: 700; font-size: clamp(17px, 4.7vw, 21px); }
-.bd-body p:last-child { font-weight: 700; color: var(--rose); overflow-wrap: anywhere; }
-.bd-sign { margin: 22px 0 0; text-align: right; font-style: italic; color: var(--rose); opacity: 0; transition: opacity 1s; }
+/* the question and its answer: set apart in the middle of the page, softly highlighted */
+.bd-body p.question {
+  margin: 30px 0 10px; text-align: center; color: var(--rose);
+  font: 600 clamp(24px, 6.6vw, 34px) / 1.25 var(--script);
+}
+.bd-body p.answer {
+  position: relative; margin: 0 4px 30px; padding: 14px 18px 16px; text-align: center;
+  font-size: clamp(18px, 4.9vw, 22px); font-weight: 400; border-radius: 14px;
+  background: linear-gradient(104deg, rgba(255, 214, 228, 0) 0%, rgba(255, 214, 228, 0.9) 4%, #ffe7b8 50%, rgba(255, 214, 228, 0.9) 96%, rgba(255, 214, 228, 0) 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(224, 122, 159, 0.35);
+}
+.bd-body p.answer::before, .bd-body p.answer::after {
+  position: absolute; top: -12px; font-size: 20px; content: '\2661'; color: var(--rose);
+}
+.bd-body p.answer::before { left: 10px; }
+.bd-body p.answer::after { right: 10px; }
+.bd-body p:last-child { color: var(--rose); overflow-wrap: anywhere; }
+.bd-sign { margin: 22px 0 0; text-align: right; font: 600 clamp(22px, 6vw, 28px) var(--script); color: var(--rose); opacity: 0; transition: opacity 1s; }
 .bd-sign.in { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
