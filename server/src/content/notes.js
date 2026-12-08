@@ -1,6 +1,6 @@
 /**
  * Letters outside the game, each on its own page (client/<id>/index.html).
- * { _id, title, photo, lines: string[] } (each line is a paragraph)
+ * { _id, title, photo, lines: (string | { text, bold: true })[] } (each line is a paragraph)
  */
 export const NOTES = [
   {
@@ -14,7 +14,8 @@ export const NOTES = [
       "Also, I want you to remember that you are the best girl I have found. I will never be able to find a girl like you, and my actions confirm it: whatever I do for you, I don't do for anyone else. The reason is that you gave me a lot, and whatever I do is my way of saying thank you. You are the best of the best.",
       'Whenever you need me, I will be there for you, so never hesitate to call me for anything. I will fly from my kingdom, Majothi, for you, and I hope you get a king like me in the future.',
       "Also, forgive me for not being there at 12 AM. I know you were waiting for me. Even though I wasn't there at 12 today, I will be there for you my whole life, whenever you need me.",
-      "Maybe destiny didn't want my life to vanish in a few seconds, because whenever I am with you, time flies.",
+      'Do you know why we are not together?',
+      { text: "Maybe destiny didn't want my life to vanish in a few seconds, because whenever I am with you, time flies.", bold: true },
       'Now enjoy your birthday, my deer, and on your next birthday we will enjoy it even more. Hurrayyyyyy!',
       'And happy happy happy birthdayyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy, meri pyaari bacchiii \u{1F496}',
     ],

@@ -99,6 +99,7 @@ body { overflow-x: hidden; }
   opacity: 0; transform: translateY(12px); transition: opacity 0.7s, transform 0.7s;
 }
 .bd-body p.in { opacity: 1; transform: none; }
+.bd-body p.bold { font-weight: 700; font-size: clamp(17px, 4.7vw, 21px); }
 .bd-body p:last-child { font-weight: 700; color: var(--rose); overflow-wrap: anywhere; }
 .bd-sign { margin: 22px 0 0; text-align: right; font-style: italic; color: var(--rose); opacity: 0; transition: opacity 1s; }
 .bd-sign.in { opacity: 1; }

@@ -40,7 +40,8 @@ function fill(note) {
   const body = $('body');
   body.replaceChildren(...note.lines.map((line) => {
     const p = document.createElement('p');
-    p.textContent = line;
+    p.textContent = typeof line === 'string' ? line : line.text;
+    if (line.bold) p.classList.add('bold');
     return p;
   }));
 }
