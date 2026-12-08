@@ -7,7 +7,8 @@ import { config } from './config.js';
  *   questions { _id, subject, time, text, options[5], answer, explain }      question bank (seeded)
  *   progress  { _id: day, solvedAt, attemptId, questionId }                 her acquired days
  *   attempts  { day, questionId, startedAt, deadline, answeredAt, choice, outcome }
- *   player    { _id: 'her', balmAppliedAt }
+ *   player    { _id: 'her', balmAppliedAt, roseAt }
+ *   notes     { _id, title, photo, lines[] }                                 letters on their own page (seeded)
  */
 const client = new MongoClient(config.mongoUri, { serverSelectionTimeoutMS: 10000 });
 let db = null;
@@ -26,6 +27,7 @@ export const collections = () => ({
   progress: db.collection('progress'),
   attempts: db.collection('attempts'),
   player: db.collection('player'),
+  notes: db.collection('notes'),
 });
 
 export const close = () => client.close();

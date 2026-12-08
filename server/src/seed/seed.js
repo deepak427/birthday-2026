@@ -1,5 +1,5 @@
 import { collections } from '../db.js';
-import { buildDays, buildQuestions } from '../content/index.js';
+import { buildDays, buildQuestions, NOTES } from '../content/index.js';
 
 /** Upserts docs: inserts missing ones, or (force) overwrites their content. */
 async function upsertAll(collection, docs, force, unset) {
@@ -15,19 +15,21 @@ async function upsertAll(collection, docs, force, unset) {
 }
 
 /**
- * Writes content into the DB: `days` (unlock time + letter) and `questions` (the bank).
+ * Writes content into the DB: `days` (unlock time + letter), `questions` (the bank) and
+ * `notes` (letters on their own page, e.g. /birthday).
  * - default: only inserts what is missing (safe on every server start)
  * - force:   overwrites content (after you edit questions, letters or dates) and removes
  *            questions that were deleted from the files
  * Never touches `progress`, `attempts` or `player`.
  */
 export async function seedContent({ force = false } = {}) {
-  const { days, questions } = collections();
+  const { days, questions, notes } = collections();
   const dayDocs = buildDays();
   const questionDocs = buildQuestions();
   // Old layout kept questions inside each day; drop those fields when forcing.
   const daysWritten = await upsertAll(days, dayDocs, force, { subject: '', time: '', questions: '' });
   const questionsWritten = await upsertAll(questions, questionDocs, force);
+  await upsertAll(notes, NOTES, force);
   let removed = 0;
   if (force) {
     const ids = questionDocs.map((q) => q._id);

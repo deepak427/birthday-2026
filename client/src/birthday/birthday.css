@@ -1,0 +1,108 @@
+/* /birthday: a letter that opens out of an envelope, with our photo. */
+:root {
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --ink: #5a3d55;
+  --rose: #e07a9f;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; min-height: 100%; min-height: 100dvh; color: var(--ink);
+  font-family: Georgia, 'Times New Roman', serif; -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(circle at 50% 30%, #fff4ec 0%, #fde3ea 55%, #f6cfe0 100%) fixed;
+}
+body { overflow-x: hidden; }
+
+/* floating hearts and petals behind everything */
+.bd-sky { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.bd-sky i {
+  position: absolute; bottom: -40px; font-style: normal; opacity: 0;
+  animation: bd-float linear infinite;
+}
+@keyframes bd-float {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.75; }
+  90% { opacity: 0.55; }
+  100% { transform: translate(var(--drift), -110vh) rotate(260deg); opacity: 0; }
+}
+
+.bd-stage {
+  position: relative; z-index: 1; min-height: 100dvh; display: grid; justify-items: center;
+  align-content: center; padding: calc(var(--safe-t) + 24px) 16px calc(var(--safe-b) + 32px);
+}
+
+/* ---- the envelope ---- */
+.bd-env {
+  position: relative; width: min(78vw, 380px); aspect-ratio: 3 / 2; border: 0; padding: 0;
+  background: none; cursor: pointer; perspective: 900px;
+  animation: bd-bob 2.6s ease-in-out infinite;
+}
+.bd-env:focus-visible { outline: 3px dashed var(--rose); outline-offset: 8px; }
+@keyframes bd-bob { 50% { transform: translateY(-8px) rotate(-1deg); } }
+.bd-env > span { position: absolute; inset: 0; border-radius: 12px; }
+.bd-env-back { background: #f4a9c0; box-shadow: 0 18px 40px rgba(160, 70, 110, 0.25); }
+.bd-paper-peek {
+  inset: 8% 7% 10% !important; background: #fffaf2; border-radius: 6px !important;
+  transition: transform 0.9s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.bd-env-front {
+  background:
+    linear-gradient(to top right, #f7b9cc 49.6%, transparent 50%) left / 50.5% 100% no-repeat,
+    linear-gradient(to top left, #f7b9cc 49.6%, transparent 50%) right / 50.5% 100% no-repeat,
+    linear-gradient(to top, #f9c6d6 0 46%, transparent 46%);
+}
+.bd-env-flap {
+  background: linear-gradient(to bottom, #f19bb6, #f3a8bf); transform-origin: top;
+  clip-path: polygon(0 0, 100% 0, 50% 62%); transition: transform 0.7s ease-in-out;
+  z-index: 2;
+}
+.bd-seal {
+  inset: auto !important; left: 50%; top: 52%; transform: translate(-50%, -50%);
+  font-size: clamp(30px, 9vw, 42px); z-index: 3; transition: transform 0.4s, opacity 0.4s;
+}
+.bd-tap { margin: 26px 0 0; font-style: italic; font-size: 18px; color: var(--rose); animation: bd-pulse 1.6s ease-in-out infinite; }
+@keyframes bd-pulse { 50% { opacity: 0.45; } }
+
+.opening .bd-env { animation: none; }
+.opening .bd-seal { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
+.opening .bd-env-flap { transform: rotateX(180deg); z-index: 0; }
+.opening .bd-paper-peek { transform: translateY(-45%); }
+.opening .bd-tap { opacity: 0; animation: none; transition: opacity 0.3s; }
+.opened .bd-env { transform: translateY(60vh) scale(0.8); opacity: 0; transition: transform 0.8s ease-in, opacity 0.8s; }
+[hidden] { display: none !important; }
+
+/* ---- the letter ---- */
+.bd-letter {
+  width: min(92vw, 640px); background: #fffaf2; border-radius: 14px;
+  padding: clamp(22px, 6vw, 48px) clamp(20px, 6vw, 52px) clamp(26px, 6vw, 44px);
+  box-shadow: 0 24px 60px rgba(150, 70, 100, 0.22), inset 0 0 0 1px #f6e2d4;
+  background-image: repeating-linear-gradient(transparent 0 31px, #f7e7dc 31px 32px);
+  background-position: 0 14px;
+  transform: translateY(40px) scale(0.6); opacity: 0;
+  transition: transform 0.9s cubic-bezier(0.25, 1.3, 0.45, 1), opacity 0.5s;
+}
+.bd-letter.show { transform: none; opacity: 1; }
+.bd-photo {
+  margin: -8px auto 22px; width: min(64%, 300px); padding: 10px 10px 34px; background: #fff;
+  box-shadow: 0 10px 26px rgba(90, 50, 70, 0.22); transform: rotate(-3deg) scale(0.4); opacity: 0;
+  transition: transform 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) 0.35s, opacity 0.4s 0.35s;
+}
+.bd-letter.show .bd-photo { transform: rotate(-3deg); opacity: 1; }
+.bd-photo img { display: block; width: 100%; height: auto; border-radius: 2px; }
+.bd-letter h1 {
+  margin: 0 0 18px; text-align: center; font-size: clamp(28px, 7.5vw, 42px); color: var(--rose);
+  font-style: italic;
+}
+.bd-body p {
+  margin: 0 0 16px; font-size: clamp(16px, 4.3vw, 19px); line-height: 1.65;
+  opacity: 0; transform: translateY(12px); transition: opacity 0.7s, transform 0.7s;
+}
+.bd-body p.in { opacity: 1; transform: none; }
+.bd-body p:last-child { font-weight: 700; color: var(--rose); overflow-wrap: anywhere; }
+.bd-sign { margin: 22px 0 0; text-align: right; font-style: italic; color: var(--rose); opacity: 0; transition: opacity 1s; }
+.bd-sign.in { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01s !important; }
+}

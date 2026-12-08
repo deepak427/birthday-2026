@@ -1,6 +1,7 @@
 import { LETTERS } from './letters.js';
 
 export { buildQuestions } from './questions/index.js';
+export { NOTES } from './notes.js';
 
 export const TOTAL_DAYS = 10;
 const DAY_MS = 24 * 60 * 60 * 1000;

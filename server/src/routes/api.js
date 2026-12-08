@@ -27,6 +27,12 @@ api.get('/days/:day/letter', route(async (req, res) => {
   res.json(await game.getLetter(parseDay(req.params.day)));
 }));
 
+api.get('/notes/:id', route(async (req, res) => {
+  const id = String(req.params.id);
+  if (!/^[a-z0-9-]{1,40}$/.test(id)) throw new HttpError(400, 'bad_note_id');
+  res.json(await game.getNote(id));
+}));
+
 api.post('/balm', route(async (_req, res) => {
   res.json(await game.applyBalm());
 }));

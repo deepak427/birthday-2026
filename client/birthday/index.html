@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Happy Birthday &#9825;</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/ui/deer-icon.svg" />
+    <link rel="apple-touch-icon" href="/assets/ui/deer-icon.svg" />
+    <meta name="theme-color" content="#fde3ea" />
+    <link rel="stylesheet" href="/src/birthday/birthday.css" />
+  </head>
+  <body>
+    <div class="bd-sky" aria-hidden="true"></div>
+    <main class="bd-stage">
+      <button class="bd-env" id="env" aria-label="Open your letter">
+        <span class="bd-env-back"></span>
+        <span class="bd-paper-peek"></span>
+        <span class="bd-env-front"></span>
+        <span class="bd-env-flap"></span>
+        <span class="bd-seal">&#128150;</span>
+      </button>
+      <p class="bd-tap" id="tap">Tap to open &#9825;</p>
+
+      <article class="bd-letter" id="letter" hidden>
+        <figure class="bd-photo"><img id="photo" alt="Us" /></figure>
+        <h1 id="title"></h1>
+        <div class="bd-body" id="body"></div>
+        <p class="bd-sign">Yours, always &#9825;</p>
+      </article>
+    </main>
+    <script type="module" src="/src/birthday/main.js"></script>
+  </body>
+</html>

@@ -151,6 +151,13 @@ export async function giveRose() {
   return { hasRose: true };
 }
 
+/** A letter on its own page (e.g. /birthday). */
+export async function getNote(id) {
+  const note = await collections().notes.findOne({ _id: id }, { projection: { _id: 0 } });
+  if (!note) throw new HttpError(404, 'no_such_note');
+  return note;
+}
+
 /** Debug only: wipes her progress (content stays). */
 export async function resetProgress() {
   const { progress, attempts, player } = collections();
